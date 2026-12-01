@@ -3,23 +3,42 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('O seeder de demonstração só pode ser executado em ambiente local ou de testes.');
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $caregiver = User::firstOrCreate(
+            ['email' => 'cuidador@dosa.com'],
+            ['name' => 'Cuidador de demonstração', 'password' => 'senha123'],
+        );
+
+        $antonio = $caregiver->patients()->firstOrCreate(
+            ['name' => 'Seu Antônio'],
+            ['age' => 82],
+        );
+        $helena = $caregiver->patients()->firstOrCreate(
+            ['name' => 'Dona Helena'],
+            ['age' => 76],
+        );
+
+        $antonio->medications()->firstOrCreate(
+            ['name' => 'Losartana Potássica', 'schedule_time' => '08:00'],
+            ['dosage' => '50mg', 'instructions' => 'Tomar logo após o café da manhã'],
+        );
+        $antonio->medications()->firstOrCreate(
+            ['name' => 'Omeprazol', 'schedule_time' => '14:00'],
+            ['dosage' => '20mg', 'instructions' => 'Seguir orientação médica'],
+        );
+        $helena->medications()->firstOrCreate(
+            ['name' => 'Metformina', 'schedule_time' => '08:30'],
+            ['dosage' => '500mg', 'instructions' => 'Tomar junto ao café da manhã'],
+        );
     }
 }

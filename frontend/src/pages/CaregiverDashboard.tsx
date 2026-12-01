@@ -3,20 +3,18 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
-  PackageX,
   Users,
 } from "lucide-react"
 import CaregiverShell from "../components/CaregiverShell"
 import MedicationCard from "../components/MedicationCard"
 import { Card, StatusBadge } from "../components/UI"
-import { isDueByToday, useMedication } from "../context/MedicationContext"
+import { useMedication } from "../context/MedicationContext"
 
 export default function CaregiverDashboard() {
   const { medications, adherence, activePatient, patients } = useMedication()
   const patientMedications = medications.filter(
     (medication) =>
-      medication.patientId === activePatient.id &&
-      isDueByToday(medication.scheduledDate),
+      medication.patientId === activePatient?.id,
   )
   const confirmed = patientMedications.filter(
     (medication) => medication.status === "confirmed",
@@ -29,10 +27,9 @@ export default function CaregiverDashboard() {
           <div className="confirmation-banner" role="status">
             <span>✓</span>
             <div>
-              <strong>Dose confirmada • {adherence}% pontualidade</strong>
+              <strong>Dose confirmada</strong>
               <p>
-                {activePatient.name} confirmou {confirmed[0].name} às{" "}
-                {confirmed[0].confirmedAt}.
+                {confirmed[0].name} consta como confirmado para {activePatient?.name}.
               </p>
             </div>
           </div>
@@ -44,27 +41,19 @@ export default function CaregiverDashboard() {
               <span className="page-kicker">Visão Geral</span>
               <h1>Resumo clínico</h1>
             </div>
-            <span>Atualizado agora</span>
+            <span>Dados carregados</span>
           </div>
           <div className="summary-grid">
             <Card>
               <div className="summary-label">
-                Adesão semanal <BarChart3 />
+                Confirmações registradas <BarChart3 />
               </div>
-              <strong className="metric">{adherence}%</strong>
-              <StatusBadge status="success">+4% vs. mês anterior</StatusBadge>
-              <div className="mini-bars" aria-label="Gráfico semanal de adesão">
-                {[40, 70, 55, 82, 64, 90, adherence].map((value, index) => (
-                  <i
-                    key={`${value}-${index}`}
-                    style={{ height: `${value}%` }}
-                  />
-                ))}
-              </div>
+              <strong className="metric">{adherence === null ? "—" : `${adherence}%`}</strong>
+              <p>Percentual dos medicamentos cadastrados com status confirmado.</p>
             </Card>
             <Card>
               <div className="summary-label">
-                Doses hoje <CalendarDays />
+                Medicamentos <CalendarDays />
               </div>
               <strong className="metric">
                 {confirmed.length}/{patientMedications.length}
@@ -85,7 +74,7 @@ export default function CaregiverDashboard() {
                 <strong>
                   {patientMedications.find(
                     (medication) => medication.status !== "confirmed",
-                  )?.time ?? "Concluído"}
+                  )?.time ?? "Nenhuma"}
                 </strong>
               </p>
             </Card>
@@ -94,11 +83,7 @@ export default function CaregiverDashboard() {
                 Pacientes ativos <Users />
               </div>
               <strong className="metric">{patients.length}</strong>
-              <StatusBadge status="info">Todos conectados</StatusBadge>
-              <p className="summary-note">
-                {patients.filter((patient) => patient.adherence < 90).length}{" "}
-                paciente requer atenção
-              </p>
+              <p className="summary-note">Pacientes cadastrados nesta conta.</p>
             </Card>
           </div>
         </section>
@@ -106,8 +91,8 @@ export default function CaregiverDashboard() {
         <section className="schedule-section">
           <div className="section-row">
             <div>
-              <h2>Status das doses de hoje</h2>
-              <p>{activePatient.name} • Quinta-feira, 24 de outubro</p>
+              <h2>Status dos medicamentos</h2>
+              <p>{activePatient?.name ?? "Cadastre um paciente para começar."}</p>
             </div>
             {confirmed.length ? <CheckCircle2 /> : <Clock3 />}
           </div>
@@ -127,23 +112,19 @@ export default function CaregiverDashboard() {
                 <div>
                   <strong>{patient.name}</strong>
                   <small>
-                    {patient.age} anos • {patient.relationship}
+                    {patient.age === null ? "Idade não informada" : `${patient.age} anos`}
                   </small>
                 </div>
                 <StatusBadge
-                  status={patient.adherence >= 90 ? "success" : "warning"}
+                  status={patient.adherence !== null && patient.adherence >= 90 ? "success" : "info"}
                 >
-                  {patient.adherence}%
+                  {patient.adherence === null ? "—" : `${patient.adherence}%`}
                 </StatusBadge>
               </Card>
             ))}
           </div>
           <Card className="stock-alert-card">
-            <PackageX />
-            <div>
-              <strong>Estoque crítico</strong>
-              <p>Sinvastatina: restam 4 comprimidos.</p>
-            </div>
+            <p>Esta versão não registra data da dose, recorrência ou estoque.</p>
           </Card>
         </aside>
       </main>

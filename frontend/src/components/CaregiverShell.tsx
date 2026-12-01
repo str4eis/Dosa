@@ -1,5 +1,6 @@
 import { ChevronDown, Plus } from "lucide-react"
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Button, Logo } from "./UI"
 import CaregiverNavigation from "./CaregiverNavigation"
 import MedicationModal from "./MedicationModal"
@@ -13,6 +14,7 @@ export default function CaregiverShell({
   const { patients, activePatient, activePatientId, setActivePatientId } =
     useMedication()
   const [modalOpen, setModalOpen] = useState(false)
+  const navigate = useNavigate()
 
   return (
     <div className="caregiver-page">
@@ -24,22 +26,24 @@ export default function CaregiverShell({
           </div>
           <Button
             onClick={() => setModalOpen(true)}
+            disabled={!activePatient}
             ariaLabel="Adicionar novo medicamento"
           >
             <Plus /> Medicamento
           </Button>
         </div>
         <div className="patient-selector">
-          <span className="avatar">{activePatient.initials}</span>
+          <span className="avatar">{activePatient?.initials ?? "?"}</span>
           <label>
             Paciente ativo
             <select
-              value={activePatientId}
+              value={activePatientId ?? ""}
               onChange={(event) =>
                 setActivePatientId(Number(event.target.value))
               }
               aria-label="Selecionar paciente ativo"
             >
+              {!patients.length && <option value="">Nenhum paciente cadastrado</option>}
               {patients.map((patient) => (
                 <option key={patient.id} value={patient.id}>
                   {patient.name}
@@ -50,7 +54,7 @@ export default function CaregiverShell({
           <ChevronDown aria-hidden="true" />
           <Button
             variant="ghost"
-            onClick={() => window.alert("Convite de paciente copiado.")}
+            onClick={() => navigate("/cuidador/pacientes")}
             ariaLabel="Adicionar novo paciente"
           >
             <Plus /> Novo

@@ -13,3 +13,8 @@
 /frontend/.env
 /backend/.env
 /backend/database/*.sqlite
+
+# Arquivos de ambiente locais e de produção
+**/.env
+**/.env.*
+!**/.env.example

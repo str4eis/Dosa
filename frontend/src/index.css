@@ -56,6 +56,8 @@ html[data-font-scale="xlarge"] { --patient-scale: 1.2; }
 .text-white { color: var(--white); }
 .btn { min-height: 48px; padding: 11px 18px; border: 2px solid transparent; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: "Atkinson Hyperlegible Next:Bold", Arial, sans-serif; font-weight: 700; cursor: pointer; transition: transform .18s, box-shadow .18s, background .18s; }
 .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn:disabled { opacity: .65; cursor: not-allowed; transform: none; box-shadow: none; }
+.api-error { padding: 14px 20px; color: #7d0000; background: var(--danger-soft); font-weight: 700; }
 .btn svg { width: 19px; height: 19px; }
 .btn-primary { background: var(--mint); color: var(--white); }
 .btn-secondary { background: var(--white); color: var(--brand); border-color: var(--line); }

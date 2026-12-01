@@ -1,3 +1,29 @@
+## API DOSA
+
+Na pasta `backend/`, instale as dependências, configure o `.env` local e execute
+`php artisan migrate`. A migration incremental também ajusta bancos que já
+haviam criado `dose_logs`.
+
+Para dados fictícios, execute `php artisan db:seed` apenas com `APP_ENV=local`
+ou `testing`. O usuário de demonstração é `cuidador@dosa.com`, com senha
+`senha123`; o seeder não sobrescreve uma conta existente com esse e-mail.
+Não use essa conta nem dados de saúde reais em produção.
+
+`POST /api/register` e `POST /api/login` retornam `user` e `token`. Envie o
+token com `Authorization: Bearer <token>` para `POST /api/logout`, os recursos
+`/api/patients` e `/api/medications` e as ações
+`PATCH /api/medications/{id}/confirm` e `PATCH /api/medications/{id}/postpone`.
+`GET /api/user` retorna o usuário autenticado. `user_id` de pacientes e
+`status` de medicamentos não são aceitos nos formulários; `patient_id` é
+obrigatório na criação do medicamento e não pode ser alterado depois.
+
+Confirmação duplicada e adiamento de dose confirmada retornam HTTP 409.
+O adiamento soma 15 minutos ao horário cadastrado e gera um registro; o esquema
+atual armazena somente hora, não uma data ou recorrência. Portanto, uma virada
+de dia não representa uma ocorrência datada nem agenda um lembrete.
+
+Execute os testes com `./vendor/bin/phpunit`; eles usam SQLite em memória.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

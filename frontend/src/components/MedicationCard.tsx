@@ -1,4 +1,5 @@
-import { AlertTriangle, CheckCircle2, Clock3 } from "lucide-react"
+import { CheckCircle2, Clock3 } from "lucide-react"
+import { useState } from "react"
 import { useMedication, type Medication } from "../context/MedicationContext"
 import { getMedicationIcon } from "../utils/medicationIcons"
 import { Button, Card, StatusBadge } from "./UI"
@@ -9,14 +10,13 @@ export default function MedicationCard({
   medication: Medication
 }) {
   const { confirmDose } = useMedication()
+  const [saving, setSaving] = useState(false)
   const effectiveStatus = medication.status
   const MedicationIcon = getMedicationIcon(medication.name, medication.dosage)
   return (
     <Card
       accent={
-        effectiveStatus === "low"
-          ? "danger"
-          : effectiveStatus === "confirmed"
+        effectiveStatus === "confirmed"
             ? "success"
             : "brand"
       }
@@ -35,11 +35,11 @@ export default function MedicationCard({
             <h3>
               {medication.name} {medication.dosage}
             </h3>
-            <p>1 comprimido • {medication.instruction}</p>
+            <p>{medication.instruction}</p>
           </div>
           {effectiveStatus === "confirmed" && (
             <StatusBadge status="success">
-              <CheckCircle2 /> Confirmado {medication.confirmedAt}
+              <CheckCircle2 /> Confirmado
             </StatusBadge>
           )}
           {effectiveStatus === "next" && (
@@ -52,19 +52,20 @@ export default function MedicationCard({
               <Clock3 /> Dose adiada
             </StatusBadge>
           )}
-          {(effectiveStatus === "low" || medication.lowStock) && (
-            <StatusBadge status="danger">
-              <AlertTriangle /> Estoque crítico
-            </StatusBadge>
-          )}
         </div>
         {effectiveStatus !== "confirmed" && (
           <Button
             variant="primary"
-            onClick={() => confirmDose(medication.id)}
+            disabled={saving}
+            onClick={async () => {
+              if (saving) return
+              setSaving(true)
+              await confirmDose(medication.id)
+              setSaving(false)
+            }}
             ariaLabel={`Registrar manualmente ${medication.name}`}
           >
-            Registrar manualmente
+            {saving ? "Registrando..." : "Registrar manualmente"}
           </Button>
         )}
       </div>

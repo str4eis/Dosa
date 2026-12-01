@@ -1,10 +1,7 @@
 import {
   Contrast,
-  HeartHandshake,
-  Phone,
   Settings,
   ShieldCheck,
-  Siren,
   Type,
   UserRound,
   Volume2,
@@ -45,6 +42,9 @@ export default function PatientSettings() {
     setHighContrast,
     alarmVolume,
     setAlarmVolume,
+    activePatient,
+    user,
+    logout,
   } = useMedication()
 
   const readPreview = () => {
@@ -63,13 +63,6 @@ export default function PatientSettings() {
           <Logo />
           <span>Modo Paciente</span>
         </div>
-        <a
-          className="sos-button outline"
-          href="tel:+5511984521100"
-          aria-label="Ligar para emergência SOS"
-        >
-          <Siren /> SOS
-        </a>
       </header>
       <main className="patient-main">
         <div className="settings-title">
@@ -86,13 +79,12 @@ export default function PatientSettings() {
             <UserRound />
           </span>
           <h2>
-            Seu Antônio Silva <StatusBadge status="info">82 anos</StatusBadge>
+            {activePatient?.name ?? "Nenhum paciente cadastrado"}{" "}
+            {activePatient?.age != null && <StatusBadge status="info">{activePatient.age} anos</StatusBadge>}
           </h2>
           <div>
-            <HeartHandshake />
             <span>
-              Cuidado por: Maria Luiza (Filha)
-              <strong>Conectado e monitorando</strong>
+              Conta: {user?.name}
             </span>
           </div>
         </Card>
@@ -211,34 +203,14 @@ export default function PatientSettings() {
           </div>
         </Card>
 
-        <Card className="emergency-card">
-          <div className="setting-heading">
-            <span className="icon-tile icon-tile-red">
-              <Phone />
-            </span>
-            <div>
-              <h2>Ligação de emergência</h2>
-              <p>Filha Maria Luiza</p>
-            </div>
-            <StatusBadge status="danger">SOS 1 toque</StatusBadge>
-          </div>
-          <strong>Número cadastrado: (11) 98452-1100</strong>
-          <a
-            href="tel:+5511984521100"
-            aria-label="Ligar agora para Maria Luiza"
-          >
-            <Phone /> Ligar agora para Maria Luiza
-          </a>
-        </Card>
         <Card className="support-card">
           <ShieldCheck />
           <h2>Precisa de ajuda com o aplicativo?</h2>
           <p>
-            Qualquer dúvida, você pode falar com o suporte ou pedir para a Maria
-            te ajudar.
+            Qualquer dúvida, peça ajuda ao seu cuidador.
           </p>
-          <Button variant="secondary" ariaLabel="Pedir ajuda com o aplicativo">
-            Pedir ajuda com o aplicativo
+          <Button variant="secondary" onClick={() => { void logout() }} ariaLabel="Sair da conta">
+            Sair da conta
           </Button>
         </Card>
       </main>

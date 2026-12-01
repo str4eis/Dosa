@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef } from "react"
+import { FormEvent, useEffect, useRef, useState } from "react"
 import { Clock3, Pill, X } from "lucide-react"
 import { useMedication } from "../context/MedicationContext"
 import { Button } from "./UI"
@@ -10,34 +10,38 @@ export default function MedicationModal({
   open: boolean
   onClose: () => void
 }) {
-  const { addMedication } = useMedication()
+  const { addMedication, error } = useMedication()
   const nameRef = useRef<HTMLInputElement>(null)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (!open) return
     nameRef.current?.focus()
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose()
+      if (event.key === "Escape" && !saving) onClose()
     }
     window.addEventListener("keydown", closeOnEscape)
     return () => window.removeEventListener("keydown", closeOnEscape)
-  }, [open, onClose])
+  }, [open, onClose, saving])
 
   if (!open) return null
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (saving) return
     const data = new FormData(event.currentTarget)
-    addMedication({
+    setSaving(true)
+    const saved = await addMedication({
       name: String(data.get("name")),
       dosage: String(data.get("dosage")),
       time: String(data.get("time")),
     })
-    onClose()
+    setSaving(false)
+    if (saved) onClose()
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+    <div className="modal-backdrop" role="presentation" onMouseDown={() => { if (!saving) onClose() }}>
       <section
         className="medication-modal"
         role="dialog"
@@ -55,7 +59,7 @@ export default function MedicationModal({
               <p>Cadastre a próxima dose em poucos segundos.</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Fechar cadastro de medicamento">
+          <button disabled={saving} onClick={onClose} aria-label="Fechar cadastro de medicamento">
             <X />
           </button>
         </div>
@@ -80,16 +84,18 @@ export default function MedicationModal({
               <input required type="time" name="time" defaultValue="08:00" />
             </span>
           </label>
+          {error && <p role="alert">{error}</p>}
           <div className="modal-actions">
             <Button
               variant="secondary"
               onClick={onClose}
+              disabled={saving}
               ariaLabel="Cancelar cadastro de medicamento"
             >
               Cancelar
             </Button>
-            <Button type="submit" ariaLabel="Salvar novo medicamento">
-              Salvar medicamento
+            <Button type="submit" disabled={saving} ariaLabel="Salvar novo medicamento">
+              {saving ? "Salvando..." : "Salvar medicamento"}
             </Button>
           </div>
         </form>

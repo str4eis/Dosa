@@ -3,17 +3,33 @@ import { FormEvent, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Button, Card, Logo } from "../components/UI"
 import { useMedication, UserRole } from "../context/MedicationContext"
+import { api, type AuthResponse } from "../services/api"
 
 export default function LoginPage() {
   const [role, setRole] = useState<Exclude<UserRole, null>>("paciente")
-  const { setUserRole, setActiveScreen } = useMedication()
+  const { authenticate } = useMedication()
   const navigate = useNavigate()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
-    setUserRole(role)
-    setActiveScreen(role)
-    navigate(role === "paciente" ? "/paciente/home" : "/cuidador/dashboard")
+    if (loading) return
+    setLoading(true)
+    setError("")
+    try {
+      const session = await api<AuthResponse>("/login", {
+        method: "POST", public: true, body: { email, password },
+      })
+      authenticate(session, role)
+      navigate(role === "paciente" ? "/paciente/home" : "/cuidador/dashboard")
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Não foi possível entrar.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -29,10 +45,9 @@ export default function LoginPage() {
           <span className="eyebrow">
             <LockKeyhole /> Acesso DOSA
           </span>
-          <h1>Entre no perfil de demonstração</h1>
+          <h1>Entre na sua conta</h1>
           <p>
-            Escolha a experiência que deseja testar. Nenhuma credencial real é
-            necessária.
+            Use sua conta de cuidador e escolha o modo de visualização.
           </p>
         </div>
         <Card className="login-card">
@@ -47,21 +62,23 @@ export default function LoginPage() {
                 aria-label="Selecionar perfil de demonstração"
               >
                 <option value="paciente">
-                  Paciente: Sr. Antônio Silva (Modo Acessível / Botões Gigantes)
+                  Paciente (Modo Acessível / Botões Gigantes)
                 </option>
                 <option value="cuidador">
-                  Cuidador: Maria Luíza (Dashboard Clínico / Gestão de Doses)
+                  Cuidador (Dashboard / Gestão de Doses)
                 </option>
               </select>
             </label>
             <label>
-              E-mail de demonstração
+              E-mail
               <span className="input-with-icon">
                 <Mail aria-hidden="true" />
                 <input
                   type="email"
-                  defaultValue="demo@dosa.app"
-                  aria-label="E-mail de demonstração"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  required
                 />
               </span>
             </label>
@@ -71,8 +88,10 @@ export default function LoginPage() {
                 <LockKeyhole aria-hidden="true" />
                 <input
                   type="password"
-                  defaultValue="dosa-demo"
-                  aria-label="Senha de demonstração"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
                 />
               </span>
             </label>
@@ -81,14 +100,19 @@ export default function LoginPage() {
               <div>
                 <span>Você entrará como</span>
                 <strong>
-                  {role === "paciente"
-                    ? "Sr. Antônio Silva"
-                    : "Maria Luíza — Cuidadora"}
+                  {role === "paciente" ? "Modo paciente" : "Modo cuidador"}
                 </strong>
               </div>
             </div>
-            <Button type="submit" ariaLabel="Entrar no perfil selecionado">
-              <LogIn /> Entrar
+            {error && <p role="alert">{error}</p>}
+            <Button type="submit" disabled={loading} ariaLabel="Entrar no perfil selecionado">
+              <LogIn /> {loading ? "Entrando..." : "Entrar"}
+            </Button>
+            <Button variant="secondary" disabled={loading} onClick={() => {
+              setEmail("cuidador@dosa.com")
+              setPassword("senha123")
+            }} ariaLabel="Preencher credenciais de demonstração">
+              Acesso Rápido Demo
             </Button>
           </form>
         </Card>

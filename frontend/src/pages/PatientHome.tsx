@@ -4,14 +4,12 @@ import {
   CheckCircle2,
   Clock3,
   Info,
-  Phone,
   Pill,
-  ShieldAlert,
 } from "lucide-react"
 import { useState } from "react"
 import { Button, Card, Logo, StatusBadge } from "../components/UI"
 import PatientNavigation from "../components/PatientNavigation"
-import { isDueByToday, useMedication } from "../context/MedicationContext"
+import { useMedication } from "../context/MedicationContext"
 import { getMedicationIcon } from "../utils/medicationIcons"
 
 export default function PatientHome() {
@@ -22,14 +20,14 @@ export default function PatientHome() {
     message: string
     success: boolean
   } | null>(null)
+  const [saving, setSaving] = useState(false)
   const patientMedications = medications.filter(
-    (medication) => medication.patientId === activePatient.id,
+    (medication) => medication.patientId === activePatient?.id,
   )
   const pendingDoses = patientMedications
     .filter(
       (medication) =>
-        medication.status !== "confirmed" &&
-        isDueByToday(medication.scheduledDate),
+        medication.status !== "confirmed",
     )
     .sort((a, b) => a.time.localeCompare(b.time))
   const [currentDose, nextDose] = pendingDoses
@@ -44,16 +42,9 @@ export default function PatientHome() {
         <div>
           <Logo />
           <span>
-            <i /> Conectado à Maria (Filha)
+            <i /> Modo paciente
           </span>
         </div>
-        <a
-          className="sos-button"
-          href="tel:+5511984521100"
-          aria-label="Ligar para emergência SOS"
-        >
-          <ShieldAlert /> SOS
-        </a>
       </header>
       <main className="patient-main">
         <Card className="greeting-card">
@@ -74,11 +65,11 @@ export default function PatientHome() {
             </strong>
           </div>
           <h1>
-            Olá, <span>{activePatient.name}!</span>
+            Olá{activePatient ? <>, <span>{activePatient.name}!</span></> : "!"}
           </h1>
           <p>Tudo pronto para cuidar da sua saúde hoje.</p>
           <div role="status" aria-atomic="true">
-            {feedback?.patientId === activePatient.id && feedback.message && (
+            {feedback && feedback.patientId === activePatient?.id && feedback.message && (
               <div className="instruction-box">
                 {feedback.success ? (
                   <CheckCircle2 aria-hidden="true" />
@@ -118,8 +109,11 @@ export default function PatientHome() {
             </div>
             <div className="patient-actions">
               <Button
-                onClick={() => {
-                  const confirmed = confirmDose(currentDose.id)
+                disabled={saving}
+                onClick={async () => {
+                  if (saving || !activePatient) return
+                  setSaving(true)
+                  const confirmed = await confirmDose(currentDose.id)
                   setFeedback({
                     patientId: activePatient.id,
                     success: confirmed,
@@ -127,6 +121,7 @@ export default function PatientHome() {
                       ? `Dose de ${currentDose.name} confirmada.`
                       : "Não foi possível confirmar a dose.",
                   })
+                  setSaving(false)
                 }}
                 ariaLabel="Confirmar que tomei meu remédio"
               >
@@ -134,19 +129,19 @@ export default function PatientHome() {
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => {
-                  const postponed = postponeDose(currentDose.id)
+                disabled={saving}
+                onClick={async () => {
+                  if (saving || !activePatient) return
+                  setSaving(true)
+                  const postponed = await postponeDose(currentDose.id)
                   setFeedback({
                     patientId: activePatient.id,
                     success: postponed !== null,
                     message: postponed
-                      ? `Dose de ${currentDose.name} adiada para ${postponed.time}${
-                          isDueByToday(postponed.scheduledDate)
-                            ? ""
-                            : ` do dia ${postponed.scheduledDate.split("-").reverse().join("/")}`
-                        }.`
+                      ? `Dose de ${currentDose.name} adiada para ${postponed.time}.`
                       : "Não foi possível adiar a dose.",
                   })
+                  setSaving(false)
                 }}
                 ariaLabel="Adiar remédio por 15 minutos"
               >
@@ -157,14 +152,16 @@ export default function PatientHome() {
         ) : (
           <Card className="current-dose-card" accent="success">
             <h2>
-              {patientMedications.length
-                ? "Nenhuma dose pendente hoje"
+              {!activePatient ? "Nenhum paciente cadastrado" : patientMedications.length
+                ? "Nenhuma dose pendente"
                 : "Nenhum medicamento cadastrado"}
             </h2>
             <p>
-              {patientMedications.length
-                ? "Não há mais doses para tomar hoje."
-                : "Peça ao seu cuidador para cadastrar seus medicamentos."}
+              {!activePatient
+                ? "Peça ao cuidador para cadastrar um paciente no painel."
+                : patientMedications.length
+                  ? "Todos os medicamentos cadastrados estão confirmados."
+                  : "Peça ao seu cuidador para cadastrar seus medicamentos."}
             </p>
           </Card>
         )}
@@ -172,7 +169,7 @@ export default function PatientHome() {
         {nextDose && (
           <section className="next-dose">
             <div className="section-row">
-              <h2>Próxima dose hoje</h2>
+              <h2>Próxima dose</h2>
               <span>{nextDose.period}</span>
             </div>
             <Card className="next-dose-card">
@@ -198,14 +195,11 @@ export default function PatientHome() {
           </section>
         )}
         <Card className="caregiver-call-card">
-          <span className="avatar">M</span>
           <div>
             <strong>Precisa de ajuda com o remédio?</strong>
-            <p>Ligue direto para sua filha Maria</p>
+            <p>Entre em contato com seu cuidador.</p>
+            <p>Os horários não possuem data nem repetição automática nesta versão.</p>
           </div>
-          <a href="tel:+5511984521100" aria-label="Ligar para cuidadora Maria">
-            <Phone /> Ligar
-          </a>
         </Card>
       </main>
       <PatientNavigation />

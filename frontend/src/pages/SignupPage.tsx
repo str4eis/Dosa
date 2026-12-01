@@ -5,10 +5,11 @@ import {
   LockKeyhole,
   UserRound,
 } from "lucide-react"
-import { useState } from "react"
+import { useState, type FormEvent } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Button, IconTile, Logo } from "../components/UI"
 import { useMedication } from "../context/MedicationContext"
+import { api, type AuthResponse } from "../services/api"
 
 export default function SignupPage() {
   const [searchParams] = useSearchParams()
@@ -16,14 +17,31 @@ export default function SignupPage() {
   const [profile, setProfile] = useState<"patient" | "caregiver">(
     requestedProfile === "caregiver" ? "caregiver" : "patient",
   )
-  const { setUserRole, setActiveScreen } = useMedication()
+  const { authenticate } = useMedication()
   const navigate = useNavigate()
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
-  const continueToApp = () => {
+  const continueToApp = async (event: FormEvent) => {
+    event.preventDefault()
+    if (loading) return
     const patient = profile === "patient"
-    setUserRole(patient ? "paciente" : "cuidador")
-    setActiveScreen(patient ? "paciente" : "cuidador")
-    navigate(patient ? "/paciente/home" : "/cuidador/dashboard")
+    setLoading(true)
+    setError("")
+    try {
+      const session = await api<AuthResponse>("/register", {
+        method: "POST", public: true, body: { name, email, password },
+      })
+      authenticate(session, patient ? "paciente" : "cuidador")
+      navigate(patient ? "/paciente/home" : "/cuidador/dashboard")
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Não foi possível criar a conta.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -40,7 +58,8 @@ export default function SignupPage() {
           <h1>Como você deseja utilizar a DOSA hoje?</h1>
           <p>
             Escolha o perfil para adaptar o tamanho dos botões, a navegação e os
-            alertas.
+            alertas. A conta criada é de cuidador; o modo paciente usa os
+            pacientes cadastrados nessa conta.
           </p>
         </div>
 
@@ -93,21 +112,17 @@ export default function SignupPage() {
           </button>
         </div>
 
-        <div className="signup-continue">
-          <p>
-            Perfil selecionado:{" "}
-            <strong>
-              {profile === "patient" ? "Paciente" : "Cuidador ou familiar"}
-            </strong>
-          </p>
-          <Button
-            onClick={continueToApp}
-            ariaLabel={`Continuar como ${
-              profile === "patient" ? "paciente" : "cuidador"
-            }`}
-          >
-            Continuar <ArrowRight />
-          </Button>
+        <div className="login-card card">
+          <form onSubmit={continueToApp}>
+            <p>Perfil selecionado: <strong>{profile === "patient" ? "Paciente" : "Cuidador ou familiar"}</strong></p>
+            <label>Nome <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required maxLength={255} /></label>
+            <label>E-mail <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required maxLength={255} /></label>
+            <label>Senha (mínimo de 8 caracteres) <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} required /></label>
+            {error && <p role="alert">{error}</p>}
+            <Button type="submit" disabled={loading} ariaLabel="Criar conta">
+              {loading ? "Criando conta..." : "Criar conta"} <ArrowRight />
+            </Button>
+          </form>
         </div>
         <p className="auth-login">
           Já tem uma conta?{" "}

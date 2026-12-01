@@ -1,31 +1,32 @@
-import { QrCode, Search, UserPlus } from "lucide-react"
-import { useState } from "react"
+import { Search, UserPlus } from "lucide-react"
+import { useState, type FormEvent } from "react"
 import CaregiverShell from "../components/CaregiverShell"
 import { Button, Card, StatusBadge } from "../components/UI"
-import { isDueByToday, useMedication } from "../context/MedicationContext"
+import { useMedication } from "../context/MedicationContext"
 
 export default function CaregiverPatients() {
-  const { patients, medications, setActivePatientId } = useMedication()
+  const { patients, medications, activePatientId, setActivePatientId, addPatient } = useMedication()
   const [search, setSearch] = useState("")
-  const [copyMessage, setCopyMessage] = useState("")
-  const normalize = (value: string) =>
-    value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
+  const [showForm, setShowForm] = useState(false)
+  const [name, setName] = useState("")
+  const [age, setAge] = useState("")
+  const [saving, setSaving] = useState(false)
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   const filteredPatients = patients.filter((patient) =>
     normalize(patient.name).includes(normalize(search.trim())),
   )
 
-  const copyInvite = async () => {
-    try {
-      if (!navigator.clipboard)
-        throw new Error("Área de transferência indisponível")
-      await navigator.clipboard.writeText("DOSA-8821")
-      setCopyMessage("Código copiado!")
-    } catch (error) {
-      console.error("Não foi possível copiar o código de convite.", error)
-      setCopyMessage("Não foi possível copiar. Use o código DOSA-8821.")
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (saving) return
+    setSaving(true)
+    const saved = await addPatient({ name: name.trim(), ...(age === "" ? {} : { age: Number(age) }) })
+    setSaving(false)
+    if (saved) {
+      setName("")
+      setAge("")
+      setShowForm(false)
+      setSearch("")
     }
   }
 
@@ -36,113 +37,58 @@ export default function CaregiverPatients() {
           <div>
             <span className="page-kicker">Gestão familiar</span>
             <h1>Meus Pacientes</h1>
-            <p>Acompanhe adesão, próximas doses e alertas em um só lugar.</p>
+            <p>Acompanhe pacientes e medicamentos cadastrados.</p>
           </div>
-          <Button
-            onClick={() => window.alert("Código de convite: DOSA-8821")}
-            ariaLabel="Vincular novo paciente"
-          >
+          <Button onClick={() => setShowForm(true)} ariaLabel="Cadastrar novo paciente">
             <UserPlus /> Novo paciente
           </Button>
         </div>
+        {showForm && (
+          <Card className="login-card">
+            <form onSubmit={submit}>
+              <h2>Cadastrar paciente</h2>
+              <label>Nome <input required maxLength={255} value={name} onChange={(event) => setName(event.target.value)} /></label>
+              <label>Idade (opcional) <input type="number" min="0" max="130" value={age} onChange={(event) => setAge(event.target.value)} /></label>
+              <div className="modal-actions">
+                <Button variant="secondary" disabled={saving} onClick={() => setShowForm(false)} ariaLabel="Cancelar cadastro de paciente">Cancelar</Button>
+                <Button type="submit" disabled={saving} ariaLabel="Salvar paciente">{saving ? "Salvando..." : "Salvar paciente"}</Button>
+              </div>
+            </form>
+          </Card>
+        )}
         <label className="patient-search">
           <Search />
-          <input
-            type="search"
-            placeholder="Buscar por nome..."
-            aria-label="Buscar paciente"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+          <input type="search" placeholder="Buscar por nome..." aria-label="Buscar paciente" value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>
         <div className="patients-detailed-grid">
           {filteredPatients.map((patient) => {
-            const patientMedications = medications.filter(
-              (medication) => medication.patientId === patient.id,
-            )
-            const nextDose = patientMedications
-              .filter((medication) => medication.status !== "confirmed")
-              .sort((a, b) => {
-                const aFuture = !isDueByToday(a.scheduledDate)
-                const bFuture = !isDueByToday(b.scheduledDate)
-                return (
-                  Number(aFuture) - Number(bFuture) ||
-                  (aFuture && bFuture
-                    ? (a.scheduledDate ?? "").localeCompare(
-                        b.scheduledDate ?? "",
-                      )
-                    : 0) ||
-                  a.time.localeCompare(b.time)
-                )
-              })[0]
+            const patientMedications = medications.filter((medication) => medication.patientId === patient.id)
+            const nextDose = patientMedications.filter((medication) => medication.status !== "confirmed").sort((a, b) => a.time.localeCompare(b.time))[0]
             return (
-              <Card
-                key={patient.id}
-                accent={patient.adherence >= 90 ? "success" : "warning"}
-                className="patient-detail-card"
-              >
+              <Card key={patient.id} accent="brand" className="patient-detail-card">
                 <div className="patient-card-heading">
                   <span className="avatar">{patient.initials}</span>
                   <div>
                     <h2>{patient.name}</h2>
-                    <p>
-                      {patient.age} anos • {patient.relationship}
-                    </p>
+                    <p>{patient.age === null ? "Idade não informada" : `${patient.age} anos`}</p>
                   </div>
-                  <StatusBadge
-                    status={patient.adherence >= 90 ? "success" : "warning"}
-                  >
-                    {patient.adherence >= 90
-                      ? "Tudo em dia"
-                      : "1 dose pendente"}
+                  <StatusBadge status={nextDose ? "warning" : "success"}>
+                    {nextDose ? "Dose pendente" : "Sem dose pendente"}
                   </StatusBadge>
                 </div>
                 <div className="patient-stats">
-                  <div>
-                    <span>Adesão semanal</span>
-                    <strong>{patient.adherence}%</strong>
-                  </div>
-                  <div>
-                    <span>Medicamentos</span>
-                    <strong>{patientMedications.length}</strong>
-                  </div>
+                  <div><span>Confirmações registradas</span><strong>{patient.adherence === null ? "—" : `${patient.adherence}%`}</strong></div>
+                  <div><span>Medicamentos</span><strong>{patientMedications.length}</strong></div>
                 </div>
                 <div className="next-patient-dose">
                   <span>Próxima dose</span>
-                  <strong>
-                    {nextDose?.time ?? "Concluída"} {nextDose?.name}
-                    {nextDose?.scheduledDate &&
-                    !isDueByToday(nextDose.scheduledDate)
-                      ? ` (${nextDose.scheduledDate.split("-").reverse().join("/")})`
-                      : ""}
-                  </strong>
+                  <strong>{nextDose ? `${nextDose.time} ${nextDose.name}` : "Nenhuma"}</strong>
                 </div>
-                <Button
-                  variant="secondary"
-                  onClick={() => setActivePatientId(patient.id)}
-                  ariaLabel={`Selecionar ${patient.name}`}
-                >
-                  Ver rotina
-                </Button>
+                <Button variant="secondary" onClick={() => setActivePatientId(patient.id)} ariaLabel={`Selecionar ${patient.name}`}>{activePatientId === patient.id ? "Paciente selecionado" : "Ver rotina"}</Button>
               </Card>
             )
           })}
-          {filteredPatients.length === 0 && (
-            <p role="status">Nenhum paciente encontrado.</p>
-          )}
-          <Card className="link-patient-card">
-            <QrCode />
-            <h2>Vincular novo paciente</h2>
-            <p>Use o código familiar DOSA-8821 para conectar outro perfil.</p>
-            <Button
-              variant="secondary"
-              onClick={copyInvite}
-              ariaLabel="Copiar código de vínculo DOSA 8821"
-            >
-              Copiar código
-            </Button>
-            <p role="status">{copyMessage}</p>
-          </Card>
+          {filteredPatients.length === 0 && <p role="status">{patients.length ? "Nenhum paciente encontrado." : "Nenhum paciente cadastrado. Use Novo paciente para começar."}</p>}
         </div>
       </main>
     </CaregiverShell>

@@ -24,6 +24,7 @@ export function Button({
   className = "",
   ariaLabel,
   type = "button",
+  disabled = false,
 }: {
   children: React.ReactNode
   to?: string
@@ -32,6 +33,7 @@ export function Button({
   className?: string
   ariaLabel: string
   type?: "button" | "submit"
+  disabled?: boolean
 }) {
   const styles = `btn btn-${variant} ${className}`
   if (to) {
@@ -47,6 +49,7 @@ export function Button({
       onClick={onClick}
       className={styles}
       aria-label={ariaLabel}
+      disabled={disabled}
     >
       {children}
     </button>

@@ -38,6 +38,24 @@ function ScreenStateSync() {
   return null
 }
 
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { dataStatus, error, retry } = useMedication()
+  if (dataStatus === "anonymous") return <Navigate to="/login" replace />
+  if (dataStatus === "loading") return <main className="auth-main" role="status">Carregando dados...</main>
+  if (dataStatus === "error") return (
+    <main className="auth-main">
+      <p role="alert">{error}</p>
+      <button className="btn btn-primary" onClick={retry}>Tentar novamente</button>
+    </main>
+  )
+  return (
+    <>
+      {error && <div role="alert" className="api-error">{error}</div>}
+      {children}
+    </>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -47,13 +65,15 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cadastro" element={<SignupPage />} />
-          <Route path="/cuidador/dashboard" element={<CaregiverDashboard />} />
-          <Route path="/cuidador/pacientes" element={<CaregiverPatients />} />
-          <Route path="/cuidador/agenda" element={<CaregiverAgenda />} />
-          <Route path="/cuidador/ajustes" element={<CaregiverSettings />} />
-          <Route path="/paciente/home" element={<PatientHome />} />
-          <Route path="/paciente/historico" element={<PatientHistory />} />
-          <Route path="/paciente/ajustes" element={<PatientSettings />} />
+          <Route path="/cuidador/dashboard" element={<ProtectedRoute><CaregiverDashboard /></ProtectedRoute>} />
+          <Route path="/cuidador/pacientes" element={<ProtectedRoute><CaregiverPatients /></ProtectedRoute>} />
+          <Route path="/cuidador/agenda" element={<ProtectedRoute><CaregiverAgenda /></ProtectedRoute>} />
+          <Route path="/cuidador/ajustes" element={<ProtectedRoute><CaregiverSettings /></ProtectedRoute>} />
+          <Route path="/paciente/home" element={<ProtectedRoute><PatientHome /></ProtectedRoute>} />
+          <Route path="/paciente/historico" element={<ProtectedRoute><PatientHistory /></ProtectedRoute>} />
+          <Route path="/paciente/ajustes" element={<ProtectedRoute><PatientSettings /></ProtectedRoute>} />
+          <Route path="/cuidador/*" element={<ProtectedRoute><Navigate to="/cuidador/dashboard" replace /></ProtectedRoute>} />
+          <Route path="/paciente/*" element={<ProtectedRoute><Navigate to="/paciente/home" replace /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </MedicationProvider>

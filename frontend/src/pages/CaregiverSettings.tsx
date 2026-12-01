@@ -10,7 +10,7 @@ import { Button, Card, StatusBadge } from "../components/UI"
 import { useMedication } from "../context/MedicationContext"
 
 export default function CaregiverSettings() {
-  const { activePatient } = useMedication()
+  const { activePatient, logout } = useMedication()
 
   return (
     <CaregiverShell>
@@ -28,26 +28,26 @@ export default function CaregiverSettings() {
               <BellRing />
               <div>
                 <h2>Notificações & alertas</h2>
-                <p>Receba atrasos de dose no WhatsApp.</p>
+                <p>Essas integrações ainda não estão disponíveis.</p>
               </div>
-              <StatusBadge status="success">Ativo</StatusBadge>
+              <StatusBadge status="info">Indisponível</StatusBadge>
             </div>
             <div className="settings-list-row">
               <MessageCircle />
               <span>Alertas via WhatsApp</span>
-              <strong>Ligado</strong>
+              <strong>Indisponível</strong>
             </div>
             <div className="settings-list-row">
               <ShieldCheck />
               <span>Chamada de emergência</span>
-              <strong>Ligado</strong>
+              <strong>Indisponível</strong>
             </div>
           </Card>
           <Card className="report-export-card">
             <FileDown />
             <h2>Exportação & relatórios</h2>
             <p>
-              Gere um resumo de adesão e horários de {activePatient.name} para a
+              Gere um resumo dos horários de {activePatient?.name ?? "um paciente"} para a
               próxima consulta.
             </p>
             <Button
@@ -66,9 +66,10 @@ export default function CaregiverSettings() {
               </div>
             </div>
             <p className="settings-copy">
-              Somente cuidadores vinculados podem consultar a rotina e os
-              registros de medicação.
+              A conta acessa os pacientes cadastrados por ela. O vínculo entre
+              contas ainda não está disponível.
             </p>
+            <Button variant="secondary" onClick={() => { void logout() }} ariaLabel="Sair da conta">Sair da conta</Button>
           </Card>
         </div>
       </main>
