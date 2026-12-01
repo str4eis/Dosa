@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Clock3 } from "lucide-react"
-import type { Medication } from "../context/MedicationContext"
+import { useMedication, type Medication } from "../context/MedicationContext"
 import { getMedicationIcon } from "../utils/medicationIcons"
 import { Button, Card, StatusBadge } from "./UI"
 
@@ -8,6 +8,7 @@ export default function MedicationCard({
 }: {
   medication: Medication
 }) {
+  const { confirmDose } = useMedication()
   const effectiveStatus = medication.status
   const MedicationIcon = getMedicationIcon(medication.name, medication.dosage)
   return (
@@ -28,7 +29,7 @@ export default function MedicationCard({
       <div className="medication-body">
         <div className="medication-heading">
           <div className="medicine-image">
-              <MedicationIcon aria-hidden="true" />
+            <MedicationIcon aria-hidden="true" />
           </div>
           <div>
             <h3>
@@ -46,15 +47,21 @@ export default function MedicationCard({
               <Clock3 /> Próxima dose
             </StatusBadge>
           )}
-          {effectiveStatus === "low" && (
+          {effectiveStatus === "postponed" && (
+            <StatusBadge status="warning">
+              <Clock3 /> Dose adiada
+            </StatusBadge>
+          )}
+          {(effectiveStatus === "low" || medication.lowStock) && (
             <StatusBadge status="danger">
               <AlertTriangle /> Estoque crítico
             </StatusBadge>
           )}
         </div>
-        {effectiveStatus === "next" && (
+        {effectiveStatus !== "confirmed" && (
           <Button
             variant="primary"
+            onClick={() => confirmDose(medication.id)}
             ariaLabel={`Registrar manualmente ${medication.name}`}
           >
             Registrar manualmente

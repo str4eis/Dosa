@@ -9,12 +9,14 @@ import {
 import CaregiverShell from "../components/CaregiverShell"
 import MedicationCard from "../components/MedicationCard"
 import { Card, StatusBadge } from "../components/UI"
-import { useMedication } from "../context/MedicationContext"
+import { isDueByToday, useMedication } from "../context/MedicationContext"
 
 export default function CaregiverDashboard() {
   const { medications, adherence, activePatient, patients } = useMedication()
   const patientMedications = medications.filter(
-    (medication) => medication.patientId === activePatient.id,
+    (medication) =>
+      medication.patientId === activePatient.id &&
+      isDueByToday(medication.scheduledDate),
   )
   const confirmed = patientMedications.filter(
     (medication) => medication.status === "confirmed",
@@ -70,7 +72,11 @@ export default function CaregiverDashboard() {
               <div className="progress">
                 <span
                   style={{
-                    width: `${(confirmed.length / patientMedications.length) * 100}%`,
+                    width: `${
+                      patientMedications.length
+                        ? (confirmed.length / patientMedications.length) * 100
+                        : 0
+                    }%`,
                   }}
                 />
               </div>

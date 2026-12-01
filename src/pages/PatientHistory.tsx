@@ -1,12 +1,15 @@
 import { CheckCircle2, Clock3, History, Phone, ShieldAlert } from "lucide-react"
 import PatientNavigation from "../components/PatientNavigation"
 import { Card, Logo, StatusBadge } from "../components/UI"
-import { useMedication } from "../context/MedicationContext"
+import { isDueByToday, useMedication } from "../context/MedicationContext"
 
 export default function PatientHistory() {
   const { history, activePatient } = useMedication()
   const patientHistory = history
-    .filter((item) => item.patientId === activePatient.id)
+    .filter(
+      (item) =>
+        item.patientId === activePatient.id && isDueByToday(item.scheduledDate),
+    )
     .sort((a, b) => a.scheduledTime.localeCompare(b.scheduledTime))
   const taken = patientHistory.filter((item) => item.status === "taken").length
 
@@ -45,7 +48,11 @@ export default function PatientHistory() {
           <div className="progress">
             <span
               style={{
-                width: `${(taken / patientHistory.length) * 100}%`,
+                width: `${
+                  patientHistory.length
+                    ? (taken / patientHistory.length) * 100
+                    : 0
+                }%`,
               }}
             />
           </div>

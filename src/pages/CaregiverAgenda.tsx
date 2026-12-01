@@ -2,12 +2,16 @@ import { CalendarDays, CheckCircle2, Clock3 } from "lucide-react"
 import CaregiverShell from "../components/CaregiverShell"
 import MedicationCard from "../components/MedicationCard"
 import { Card } from "../components/UI"
-import { useMedication } from "../context/MedicationContext"
+import { isDueByToday, useMedication } from "../context/MedicationContext"
 
 export default function CaregiverAgenda() {
   const { medications, activePatient, adherence } = useMedication()
   const patientMedications = medications
-    .filter((medication) => medication.patientId === activePatient.id)
+    .filter(
+      (medication) =>
+        medication.patientId === activePatient.id &&
+        isDueByToday(medication.scheduledDate),
+    )
     .sort((a, b) => a.time.localeCompare(b.time))
   const confirmed = patientMedications.filter(
     (medication) => medication.status === "confirmed",
@@ -33,7 +37,11 @@ export default function CaregiverAgenda() {
             <div className="progress">
               <span
                 style={{
-                  width: `${(confirmed / patientMedications.length) * 100}%`,
+                  width: `${
+                    patientMedications.length
+                      ? (confirmed / patientMedications.length) * 100
+                      : 0
+                  }%`,
                 }}
               />
             </div>

@@ -1,10 +1,33 @@
 import { QrCode, Search, UserPlus } from "lucide-react"
+import { useState } from "react"
 import CaregiverShell from "../components/CaregiverShell"
 import { Button, Card, StatusBadge } from "../components/UI"
-import { useMedication } from "../context/MedicationContext"
+import { isDueByToday, useMedication } from "../context/MedicationContext"
 
 export default function CaregiverPatients() {
   const { patients, medications, setActivePatientId } = useMedication()
+  const [search, setSearch] = useState("")
+  const [copyMessage, setCopyMessage] = useState("")
+  const normalize = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+  const filteredPatients = patients.filter((patient) =>
+    normalize(patient.name).includes(normalize(search.trim())),
+  )
+
+  const copyInvite = async () => {
+    try {
+      if (!navigator.clipboard)
+        throw new Error("Área de transferência indisponível")
+      await navigator.clipboard.writeText("DOSA-8821")
+      setCopyMessage("Código copiado!")
+    } catch (error) {
+      console.error("Não foi possível copiar o código de convite.", error)
+      setCopyMessage("Não foi possível copiar. Use o código DOSA-8821.")
+    }
+  }
 
   return (
     <CaregiverShell>
@@ -26,18 +49,32 @@ export default function CaregiverPatients() {
           <Search />
           <input
             type="search"
-            placeholder="Buscar por nome ou parentesco..."
+            placeholder="Buscar por nome..."
             aria-label="Buscar paciente"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
           />
         </label>
         <div className="patients-detailed-grid">
-          {patients.map((patient) => {
+          {filteredPatients.map((patient) => {
             const patientMedications = medications.filter(
               (medication) => medication.patientId === patient.id,
             )
-            const nextDose = patientMedications.find(
-              (medication) => medication.status !== "confirmed",
-            )
+            const nextDose = patientMedications
+              .filter((medication) => medication.status !== "confirmed")
+              .sort((a, b) => {
+                const aFuture = !isDueByToday(a.scheduledDate)
+                const bFuture = !isDueByToday(b.scheduledDate)
+                return (
+                  Number(aFuture) - Number(bFuture) ||
+                  (aFuture && bFuture
+                    ? (a.scheduledDate ?? "").localeCompare(
+                        b.scheduledDate ?? "",
+                      )
+                    : 0) ||
+                  a.time.localeCompare(b.time)
+                )
+              })[0]
             return (
               <Card
                 key={patient.id}
@@ -74,6 +111,10 @@ export default function CaregiverPatients() {
                   <span>Próxima dose</span>
                   <strong>
                     {nextDose?.time ?? "Concluída"} {nextDose?.name}
+                    {nextDose?.scheduledDate &&
+                    !isDueByToday(nextDose.scheduledDate)
+                      ? ` (${nextDose.scheduledDate.split("-").reverse().join("/")})`
+                      : ""}
                   </strong>
                 </div>
                 <Button
@@ -86,17 +127,21 @@ export default function CaregiverPatients() {
               </Card>
             )
           })}
+          {filteredPatients.length === 0 && (
+            <p role="status">Nenhum paciente encontrado.</p>
+          )}
           <Card className="link-patient-card">
             <QrCode />
             <h2>Vincular novo paciente</h2>
             <p>Use o código familiar DOSA-8821 para conectar outro perfil.</p>
             <Button
               variant="secondary"
-              onClick={() => navigator.clipboard?.writeText("DOSA-8821")}
+              onClick={copyInvite}
               ariaLabel="Copiar código de vínculo DOSA 8821"
             >
               Copiar código
             </Button>
+            <p role="status">{copyMessage}</p>
           </Card>
         </div>
       </main>
