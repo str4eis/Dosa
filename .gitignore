@@ -1,20 +1,27 @@
-# Dependências
-/frontend/node_modules
-/backend/vendor
-
-# Builds e caches
-/frontend/dist
-/backend/public/build
-/backend/public/hot
-/backend/storage/*.key
-
-# Variáveis de ambiente e bancos locais
+*.log
+.DS_Store
 .env
-/frontend/.env
-/backend/.env
-/backend/database/*.sqlite
-
-# Arquivos de ambiente locais e de produção
-**/.env
-**/.env.*
-!**/.env.example
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
