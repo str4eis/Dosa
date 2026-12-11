@@ -1,0 +1,22 @@
+@layer base {
+  .high-contrast :focus-visible { outline-color: #ffff00; }
+  .high-contrast .patient-search input:focus-visible { outline-color: #ffff00; }
+}
+
+.high-contrast { --page: #000000; --white: #000000; --lavender: #000000; --lavender-strong: #171717; --line: #ffff00; --ink: #ffffff; --muted: #ffffff; --brand: #ffff00; --brand-light: #ffff00; --mint: #ffff00; --mint-bright: #ffff00; --blue-soft: #000000; --danger: #ffff00; --danger-soft: #000000; --warning: #ffff00; --warning-soft: #000000; }
+.high-contrast body, .high-contrast .patient-page, .high-contrast .caregiver-page, .high-contrast .landing-page { color: #ffffff; background: #000000; }
+.high-contrast .card, .high-contrast .settings-title, .high-contrast .patient-header, .high-contrast .bottom-nav, .high-contrast .caregiver-header, .high-contrast .medication-modal { color: #ffffff; background: #000000; border-color: #ffff00; box-shadow: 0 0 0 2px #ffff00; }
+.high-contrast .btn-primary, .high-contrast .bottom-nav .active, .high-contrast .sos-button, .high-contrast .emergency-card > a { color: #000000; background: #ffff00; border-color: #ffff00; }
+.high-contrast .logo-mark { color: #000000; background: #ffff00; }
+.high-contrast .badge { color: #000000; background: #ffff00; }
+.high-contrast input, .high-contrast select { color: #ffffff; background: #000000; border-color: #ffff00; }
+.high-contrast .medicine-image, .high-contrast .dose-photo, .high-contrast .patient-avatar-icon { color: #ffff00; background: #000000; border-color: #ffff00; }
+.high-contrast .dose-quantity { color: #ffff00; background: #000000; border-color: #ffff00; }
+.high-contrast { color: #fff; background: #000; }
+.high-contrast .marketing-header, .high-contrast .hero, .high-contrast .security-section, .high-contrast .simple-header, .high-contrast footer, .high-contrast .dose-identification, .high-contrast .simulator-reminder, .high-contrast .instruction-box { background: #000; color: #fff; }
+.high-contrast .eyebrow, .high-contrast .avatar, .high-contrast .selected-login-profile, .high-contrast .patient-stats, .high-contrast .notice { color: #fff; background: #000; border: 1px solid #ff0; }
+.high-contrast .demo-button, .high-contrast .progress span { color: #000; background: #ff0; }
+.high-contrast .btn-secondary, .high-contrast .btn-ghost { color: #ff0; background: #000; border-color: #ff0; }
+.high-contrast .hero-copy h1 span, .high-contrast a, .high-contrast .logo { color: #ff0; }
+.high-contrast .bottom-nav .active { color: #000; }
+.high-contrast a.btn-primary { color: #000; }

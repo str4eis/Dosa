@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMedicationRequest;
 use App\Models\Medication;
 use App\Services\DoseService;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,16 +25,9 @@ class MedicationController extends Controller
         return response()->json($this->ownedMedications($request)->get());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreMedicationRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'patient_id' => ['required', 'integer'],
-            'name' => ['required', 'string', 'max:255'],
-            'dosage' => ['required', 'string', 'max:255'],
-            'schedule_time' => ['required', 'date_format:H:i'],
-            'instructions' => ['nullable', 'string', 'max:2000'],
-            'status' => ['prohibited'],
-        ]);
+        $data = $request->validated();
         $patient = $request->user()->patients()->findOrFail($data['patient_id']);
         unset($data['patient_id']);
 

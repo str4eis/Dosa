@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('patients', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained()->onDelete('cascade'); // Cuidador responsável
-        $table->string('name');
-        $table->integer('age')->nullable();
-        $table->string('phone')->nullable();
-        $table->timestamps();
-});
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade'); // Cuidador responsável
+            $table->string('name');
+            $table->integer('age')->nullable();
+            $table->string('phone')->nullable();
+            $table->timestamps();
+        });
     }
 
     /**

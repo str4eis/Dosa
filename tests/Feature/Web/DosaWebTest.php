@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Web;
 
 use App\Models\User;
 use Carbon\Carbon;
@@ -40,12 +40,18 @@ class DosaWebTest extends TestCase
     {
         $user = User::factory()->create();
         $this->actingAs($user)->from('/cuidador/pacientes')->post('/cuidador/pacientes', [
+            'name' => 'Ana', 'user_id' => 999,
+        ])->assertSessionHasErrors('user_id');
+        $this->actingAs($user)->from('/cuidador/pacientes')->post('/cuidador/pacientes', [
             'name' => 'Ana', 'age' => 80, 'phone' => '123',
         ])->assertRedirect(route('caregiver.patients'))->assertSessionHas('status');
         $patient = $user->patients()->firstOrFail();
         $this->post('/cuidador/medicamentos', [
             'patient_id' => $patient->id, 'name' => 'Remédio', 'dosage' => '5 mg', 'schedule_time' => '25:30',
         ])->assertSessionHasErrors('schedule_time');
+        $this->post('/cuidador/medicamentos', [
+            'patient_id' => $patient->id, 'name' => 'Remédio', 'dosage' => '5 mg', 'schedule_time' => '08:00', 'status' => 'confirmed',
+        ])->assertSessionHasErrors('status');
         $this->post('/cuidador/medicamentos', [
             'patient_id' => $patient->id, 'name' => 'Remédio', 'dosage' => '5 mg', 'schedule_time' => '08:00',
         ])->assertRedirect(route('caregiver.agenda'))->assertSessionHas('status');

@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePatientRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,16 +14,9 @@ class PatientController extends Controller
         return response()->json($request->user()->patients()->get());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StorePatientRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'age' => ['nullable', 'integer', 'min:0', 'max:130'],
-            'phone' => ['nullable', 'string', 'max:32'],
-            'user_id' => ['prohibited'],
-        ]);
-
-        return response()->json($request->user()->patients()->create($data), 201);
+        return response()->json($request->user()->patients()->create($request->validated()), 201);
     }
 
     public function show(Request $request, string $patient): JsonResponse

@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('instructions')->nullable();
             $table->string('status')->default('pending'); // pending, taken, delayed
             $table->timestamps();
-});
+        });
     }
 
     /**

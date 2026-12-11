@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\MedicationController;
-use App\Http\Controllers\PatientController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MedicationController;
+use App\Http\Controllers\Api\PatientController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Carbon\Carbon;
@@ -125,6 +125,9 @@ class DosaApiTest extends TestCase
         $this->postJson('/api/medications', [
             'patient_id' => $patientId, 'name' => 'Remédio', 'dosage' => '5mg', 'schedule_time' => '25:30',
         ])->assertUnprocessable()->assertJsonValidationErrors(['schedule_time']);
+        $this->postJson('/api/medications', [
+            'patient_id' => $patientId, 'name' => 'Remédio', 'dosage' => '5mg', 'schedule_time' => '08:00', 'status' => 'confirmed',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['status']);
         $medicationId = $this->postJson('/api/medications', [
             'patient_id' => $patientId, 'name' => 'Remédio', 'dosage' => '5mg', 'schedule_time' => '08:00',
         ])->assertCreated()->assertJsonPath('status', 'pending')->json('id');

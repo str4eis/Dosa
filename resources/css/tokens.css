@@ -1,0 +1,24 @@
+:root {
+  --brand: #004357;
+  --brand-light: #0d5c75;
+  --mint: #006447;
+  --mint-bright: #82f5c1;
+  --blue-soft: #bde9ff;
+  --lavender: #f2f3ff;
+  --lavender-strong: #e2e7ff;
+  --page: #faf8ff;
+  --ink: #131b2e;
+  --muted: #40484c;
+  --line: #bfc8cd;
+  --danger: #ba1a1a;
+  --danger-soft: #ffdad6;
+  --warning: #9a4600;
+  --warning-soft: #ffdcc3;
+  --white: #fff;
+  --shadow: 0 4px 12px rgba(15, 23, 42, .08);
+  --radius: 12px;
+  --patient-scale: 1;
+}
+
+body.font-large { --patient-scale: 1.1; }
+body.font-xlarge { --patient-scale: 1.2; }
