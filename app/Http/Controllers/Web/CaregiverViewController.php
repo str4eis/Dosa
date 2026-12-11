@@ -67,7 +67,10 @@ class CaregiverViewController extends Controller
 
     private function data(Request $request): array
     {
-        $patients = $request->user()->patients()->with(['medications' => fn ($query) => $query->orderBy('schedule_time')->orderBy('id')])->orderBy('name')->get();
+        $patients = $request->user()->patients()->with(['medications' => fn ($query) => $query->with('currentDoseLogs')->orderBy('id')])->orderBy('name')->get();
+        foreach ($patients as $patient) {
+            $patient->setRelation('medications', $patient->medications->sortBy('scheduled_at')->values());
+        }
         $activePatient = $patients->firstWhere('id', $request->session()->get('active_patient_id')) ?? $patients->first();
 
         return [

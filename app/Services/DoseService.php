@@ -4,43 +4,45 @@ namespace App\Services;
 
 use App\Models\Medication;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class DoseService
 {
-    public function confirm(User $user, string $id): Medication
+    public function confirm(User $user, string $id, ?string $scheduledDate = null): Medication
     {
-        return DB::transaction(function () use ($user, $id) {
+        return DB::transaction(function () use ($user, $id, $scheduledDate) {
             $medication = $this->owned($user)->lockForUpdate()->findOrFail($id);
+            abort_if($scheduledDate !== null && $scheduledDate !== now()->toDateString(), 409, 'O ciclo exibido terminou. Confira as doses de hoje.');
             abort_if($medication->status === 'confirmed', 409, 'Dose já confirmada.');
-            $medication->status = 'confirmed';
-            $medication->save();
             $medication->doseLogs()->create([
                 'patient_id' => $medication->patient_id,
                 'status' => 'confirmed',
                 'taken_at' => now(),
+                'scheduled_date' => now()->toDateString(),
+                'scheduled_at' => $medication->scheduled_at,
             ]);
+            $medication->unsetRelation('currentDoseLogs');
 
             return $medication;
         });
     }
 
-    public function postpone(User $user, string $id): Medication
+    public function postpone(User $user, string $id, ?string $scheduledDate = null): Medication
     {
-        return DB::transaction(function () use ($user, $id) {
+        return DB::transaction(function () use ($user, $id, $scheduledDate) {
             $medication = $this->owned($user)->lockForUpdate()->findOrFail($id);
+            abort_if($scheduledDate !== null && $scheduledDate !== now()->toDateString(), 409, 'O ciclo exibido terminou. Confira as doses de hoje.');
             abort_if($medication->status === 'confirmed', 409, 'Uma dose confirmada não pode ser adiada.');
-            $medication->schedule_time = Carbon::createFromFormat('!H:i', $medication->schedule_time)
-                ->addMinutes(15)->format('H:i');
-            $medication->status = 'delayed';
-            $medication->save();
+            abort_if($medication->status === 'delayed', 409, 'Esta dose já foi adiada.');
             $medication->doseLogs()->create([
                 'patient_id' => $medication->patient_id,
                 'status' => 'delayed',
                 'taken_at' => null,
+                'scheduled_date' => now()->toDateString(),
+                'scheduled_at' => $medication->scheduled_at->copy()->addMinutes(15),
             ]);
+            $medication->unsetRelation('currentDoseLogs');
 
             return $medication;
         });

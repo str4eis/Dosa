@@ -32,10 +32,19 @@ token com `Authorization: Bearer <token>` para `POST /api/logout`, os recursos
 `status` de medicamentos não são aceitos nos formulários; `patient_id` é
 obrigatório na criação do medicamento e não pode ser alterado depois.
 
-Confirmação duplicada e adiamento de dose confirmada retornam HTTP 409.
-O adiamento soma 15 minutos ao horário cadastrado e gera um registro; o esquema
-atual armazena somente hora, não uma data ou recorrência. Portanto, uma virada
-de dia não representa uma ocorrência datada nem agenda um lembrete.
+Cada medicamento possui uma dose por dia no fuso `APP_TIMEZONE` (padrão
+`America/Recife`). Confirmação duplicada, novo adiamento e adiamento de dose
+confirmada retornam HTTP 409 na API; na interface exibem mensagem amigável.
+O adiamento soma 15 minutos à ocorrência, sem alterar o horário base. Uma dose
+adiada para depois da meia-noite continua pertencendo ao ciclo original; a tela
+mostra apenas o ciclo da data atual. Não são enviados lembretes automáticos.
+
+Na migração, registros antigos recebem a data local inferida de sua criação
+(armazenada anteriormente em UTC); o horário agendado histórico permanece
+desconhecido. Quando um registro antigo integra o ciclo atual, a tela usa o
+horário-base como referência, não como horário histórico confirmado.
+Horários-base já alterados por adiamentos antigos não podem ser reconstituídos
+automaticamente e devem ser revisados pelo cuidador.
 
 Execute os testes com `./vendor/bin/phpunit`; eles usam SQLite em memória.
 

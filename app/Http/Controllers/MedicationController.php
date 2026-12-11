@@ -12,7 +12,7 @@ class MedicationController extends Controller
 {
     private function ownedMedications(Request $request): Builder
     {
-        return Medication::query()->whereHas(
+        return Medication::query()->with('currentDoseLogs')->whereHas(
             'patient',
             fn (Builder $query) => $query->where('user_id', $request->user()->id),
         );

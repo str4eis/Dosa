@@ -18,7 +18,7 @@
             <div class="hero-copy">
                 <span class="eyebrow"><x-icon name="shield" /> Tecnologia que cuida de verdade</span>
                 <h1>Tranquilidade para quem cuida, <span>simplicidade para quem toma.</span></h1>
-                <p>Uma rotina de medicação mais simples para pacientes e cuidadores. Mais autonomia para ele. Mais tranquilidade para toda a família.</p>
+                <p>Um protótipo de apoio para organizar a rotina de medicação de pacientes e cuidadores. Não envia lembretes nem substitui orientação profissional.</p>
                 <div class="hero-actions"><a class="btn btn-primary" href="{{ route('register') }}">Começar gratuitamente →</a><a class="btn btn-secondary" href="{{ route('login') }}">Conhecer a demonstração</a></div>
                 <div class="trust-row"><span><x-icon name="check" /> Grátis para começar</span><span><x-icon name="shield" /> Acesso seguro</span><span><x-icon name="users" /> Feito para famílias</span></div>
             </div>

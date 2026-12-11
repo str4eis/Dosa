@@ -23,7 +23,7 @@
             <article class="card card-accent-brand patient-detail-card">
                 <div class="patient-card-heading"><span class="avatar">{{ mb_strtoupper(mb_substr($patient->name, 0, 1)) }}</span><div><h2>{{ $patient->name }}</h2><p>{{ $patient->age === null ? 'Idade não informada' : $patient->age.' anos' }}</p></div><span class="badge badge-{{ $next ? 'warning' : 'success' }}">{{ $next ? 'Dose pendente' : 'Sem dose pendente' }}</span></div>
                 <div class="patient-stats"><div><span>Confirmações registradas</span><strong>{{ $percentage === null ? '—' : $percentage.'%' }}</strong></div><div><span>Medicamentos</span><strong>{{ $patientMeds->count() }}</strong></div></div>
-                <div class="next-patient-dose"><span>Próxima dose</span><strong>{{ $next ? $next->schedule_time.' '.$next->name : 'Nenhuma' }}</strong></div>
+                <div class="next-patient-dose"><span>Próxima dose</span><strong>{{ $next ? $next->scheduled_at->format($next->scheduled_at->isToday() ? 'H:i' : 'd/m H:i').' '.$next->name : 'Nenhuma' }}</strong></div>
                 <form method="POST" action="{{ route('caregiver.patient.select') }}">@csrf<input type="hidden" name="patient_id" value="{{ $patient->id }}"><button class="btn btn-secondary" type="submit">{{ $activePatient?->id === $patient->id ? 'Paciente selecionado' : 'Selecionar paciente' }}</button></form>
             </article>
         @empty

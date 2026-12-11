@@ -27,6 +27,6 @@
         <div class="card"><span>Confirmações registradas</span><strong>{{ $confirmed }} de {{ $medications->count() }} doses tomadas</strong><div class="progress"><span style="width: {{ $percentage ?? 0 }}%"></span></div></div>
         <div class="card"><span>Medicamentos confirmados</span><strong>{{ $percentage === null ? '—' : $percentage.'%' }}</strong><x-icon name="check" /></div>
     </div>
-    <section class="agenda-timeline"><h2>Cronograma clínico</h2><p>Os horários não possuem data nem repetição automática nesta versão.</p>@forelse ($medications as $medication)<x-medication-row :medication="$medication" />@empty<p>Nenhum medicamento cadastrado.</p>@endforelse</section>
+    <section class="agenda-timeline"><h2>Cronograma de hoje</h2><p>Uma dose por medicamento a cada dia. Este protótipo não envia lembretes.</p>@forelse ($medications as $medication)<x-medication-row :medication="$medication" />@empty<p>Nenhum medicamento cadastrado.</p>@endforelse</section>
 </main>
 @endsection

@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
@@ -136,6 +138,7 @@ class DosaApiTest extends TestCase
 
     public function test_postponing_and_confirming_a_dose_records_events_once(): void
     {
+        $this->travelTo(Carbon::parse('2026-12-11 20:00:00', 'America/Recife'));
         $user = User::factory()->create();
         $patient = $user->patients()->create(['name' => 'Paciente']);
         $medication = $patient->medications()->create([
@@ -144,22 +147,53 @@ class DosaApiTest extends TestCase
         Sanctum::actingAs($user);
 
         $this->patchJson("/api/medications/{$medication->id}/postpone")
-            ->assertOk()->assertJsonPath('schedule_time', '00:10')->assertJsonPath('status', 'delayed');
+            ->assertOk()->assertJsonPath('schedule_time', '23:55')->assertJsonPath('status', 'delayed');
+        $this->assertDatabaseHas('medications', ['id' => $medication->id, 'schedule_time' => '23:55']);
         $this->assertDatabaseHas('dose_logs', [
             'medication_id' => $medication->id, 'patient_id' => $patient->id,
-            'status' => 'delayed', 'taken_at' => null,
+            'status' => 'delayed', 'taken_at' => null, 'scheduled_date' => '2026-12-11',
+            'scheduled_at' => '2026-12-12 00:10:00',
         ]);
+        $this->patchJson("/api/medications/{$medication->id}/postpone")->assertStatus(409);
 
-        $this->travelTo(now()->startOfSecond());
         $this->patchJson("/api/medications/{$medication->id}/confirm")
             ->assertOk()->assertJsonPath('status', 'confirmed');
         $this->assertDatabaseHas('dose_logs', [
             'medication_id' => $medication->id, 'patient_id' => $patient->id,
-            'status' => 'confirmed', 'taken_at' => now()->toDateTimeString(),
+            'status' => 'confirmed', 'taken_at' => now()->toDateTimeString(), 'scheduled_date' => '2026-12-11',
+            'scheduled_at' => '2026-12-12 00:10:00',
         ]);
         $this->patchJson("/api/medications/{$medication->id}/confirm")->assertStatus(409);
         $this->patchJson("/api/medications/{$medication->id}/postpone")->assertStatus(409);
         $this->assertDatabaseCount('dose_logs', 2);
+
+        $this->travelTo(Carbon::parse('2026-12-12 08:00:00', 'America/Recife'));
+        $this->getJson("/api/medications/{$medication->id}")
+            ->assertOk()->assertJsonPath('status', 'pending')->assertJsonPath('schedule_time', '23:55');
+        $this->patchJson("/api/medications/{$medication->id}/confirm")
+            ->assertOk()->assertJsonPath('status', 'confirmed');
+        $this->assertDatabaseHas('dose_logs', ['medication_id' => $medication->id, 'status' => 'confirmed', 'scheduled_date' => '2026-12-12']);
+    }
+
+    public function test_legacy_log_migration_keeps_unknown_scheduled_time(): void
+    {
+        $migration = require database_path('migrations/2026_12_11_000001_add_schedule_to_dose_logs.php');
+        $migration->down();
+        $patient = User::factory()->create()->patients()->create(['name' => 'Paciente']);
+        $medication = $patient->medications()->create(['name' => 'Remédio', 'dosage' => '5 mg', 'schedule_time' => '08:00']);
+        DB::table('dose_logs')->insert([
+            'medication_id' => $medication->id,
+            'patient_id' => $patient->id,
+            'status' => 'confirmed',
+            'created_at' => '2026-12-11 01:30:00',
+            'updated_at' => '2026-12-11 01:30:00',
+        ]);
+        $migration->up();
+        $this->assertDatabaseHas('dose_logs', [
+            'medication_id' => $medication->id,
+            'scheduled_date' => '2026-12-10',
+            'scheduled_at' => null,
+        ]);
     }
 
     public function test_incremental_migration_makes_existing_taken_at_nullable(): void

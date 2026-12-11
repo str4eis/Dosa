@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -75,20 +76,50 @@ class DosaWebTest extends TestCase
 
     public function test_patient_sees_next_dose_and_actions_record_events_once(): void
     {
+        $this->travelTo(Carbon::parse('2026-12-11 07:00:00', 'America/Recife'));
         $user = User::factory()->create();
         $patient = $user->patients()->create(['name' => 'Paciente']);
         $late = $patient->medications()->create(['name' => 'Mais tarde', 'dosage' => '10 mg', 'schedule_time' => '23:55']);
         $early = $patient->medications()->create(['name' => 'Mais cedo', 'dosage' => '5 mg', 'schedule_time' => '08:00']);
         $this->actingAs($user)->get('/paciente/home')->assertOk()->assertSeeInOrder(['Mais cedo', 'Mais tarde']);
         $this->from('/paciente/home')->patch("/paciente/doses/{$late->id}/adiar")->assertRedirect('/paciente/home')->assertSessionHas('status');
-        $this->assertDatabaseHas('medications', ['id' => $late->id, 'schedule_time' => '00:10', 'status' => 'delayed']);
-        $this->assertDatabaseHas('dose_logs', ['medication_id' => $late->id, 'patient_id' => $patient->id, 'status' => 'delayed', 'taken_at' => null]);
+        $this->assertDatabaseHas('medications', ['id' => $late->id, 'schedule_time' => '23:55']);
+        $this->assertDatabaseHas('dose_logs', ['medication_id' => $late->id, 'patient_id' => $patient->id, 'status' => 'delayed', 'taken_at' => null, 'scheduled_date' => '2026-12-11', 'scheduled_at' => '2026-12-12 00:10:00']);
         $this->from('/paciente/home')->patch("/paciente/doses/{$early->id}/confirmar")->assertRedirect('/paciente/home')->assertSessionHas('status');
-        $this->assertDatabaseHas('medications', ['id' => $early->id, 'status' => 'confirmed']);
-        $this->assertDatabaseHas('dose_logs', ['medication_id' => $early->id, 'patient_id' => $patient->id, 'status' => 'confirmed']);
-        $this->patch("/paciente/doses/{$early->id}/confirmar")->assertStatus(409);
-        $this->patch("/paciente/doses/{$early->id}/adiar")->assertStatus(409);
+        $this->assertDatabaseHas('dose_logs', ['medication_id' => $early->id, 'patient_id' => $patient->id, 'status' => 'confirmed', 'scheduled_date' => '2026-12-11']);
+        $this->from('/paciente/home')->patch("/paciente/doses/{$early->id}/confirmar")->assertRedirect('/paciente/home')->assertSessionHas('status', 'Dose já confirmada.');
+        $this->from('/paciente/home')->patch("/paciente/doses/{$early->id}/adiar")->assertRedirect('/paciente/home')->assertSessionHas('status', 'Uma dose confirmada não pode ser adiada.');
         $this->assertDatabaseCount('dose_logs', 2);
+        $this->travelTo(Carbon::parse('2026-12-12 07:00:00', 'America/Recife'));
+        $this->get('/paciente/home')->assertOk()->assertSeeInOrder(['Mais cedo', 'Mais tarde']);
+        $this->get('/cuidador/dashboard')->assertSee('0/2');
+    }
+
+    public function test_postponed_doses_are_ordered_by_effective_time(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-11 07:00:00', 'America/Recife'));
+        $user = User::factory()->create();
+        $patient = $user->patients()->create(['name' => 'Paciente']);
+        $first = $patient->medications()->create(['name' => 'Dose adiada', 'dosage' => '5 mg', 'schedule_time' => '08:00']);
+        $patient->medications()->create(['name' => 'Outra dose', 'dosage' => '5 mg', 'schedule_time' => '08:05']);
+        $this->actingAs($user)->from('/paciente/home')->patch("/paciente/doses/{$first->id}/adiar")->assertRedirect();
+        $this->from('/paciente/home')->patch("/paciente/doses/{$first->id}/adiar")
+            ->assertRedirect('/paciente/home')->assertSessionHas('status', 'Esta dose já foi adiada.');
+        $this->get('/paciente/home')->assertSeeInOrder(['<h2>Outra dose</h2>', 'Dose adiada'], false);
+        $this->get('/cuidador/agenda')->assertSeeInOrder(['Outra dose', 'Dose adiada']);
+    }
+
+    public function test_stale_patient_form_cannot_confirm_the_next_days_dose(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-12 00:01:00', 'America/Recife'));
+        $user = User::factory()->create();
+        $patient = $user->patients()->create(['name' => 'Paciente']);
+        $medication = $patient->medications()->create(['name' => 'Remédio', 'dosage' => '5 mg', 'schedule_time' => '08:00']);
+
+        $this->actingAs($user)->from('/paciente/home')->patch("/paciente/doses/{$medication->id}/confirmar", [
+            'scheduled_date' => '2026-12-11',
+        ])->assertRedirect('/paciente/home')->assertSessionHas('status', 'O ciclo exibido terminou. Confira as doses de hoje.');
+        $this->assertDatabaseCount('dose_logs', 0);
     }
 
     public function test_accessibility_preferences_are_validated_and_applied_to_the_session(): void

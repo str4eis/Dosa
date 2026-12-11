@@ -1,6 +1,6 @@
 @props(['medication'])
 <article class="card medication-row">
-    <div class="medication-time"><strong>{{ $medication->schedule_time }}</strong></div>
+    <div class="medication-time"><strong>{{ $medication->scheduled_at->format('H:i') }}</strong>@if (! $medication->scheduled_at->isToday())<span>{{ $medication->scheduled_at->format('d/m') }}</span>@endif</div>
     <div class="medication-body">
         <div class="medication-heading">
             <span class="medicine-image"><x-icon name="pill" /></span>
