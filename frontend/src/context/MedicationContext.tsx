@@ -19,6 +19,7 @@ export interface Patient {
 export interface PatientAccess {
   code: string
   pin: string
+  access_uri?: string
 }
 
 export interface PatientCreation {

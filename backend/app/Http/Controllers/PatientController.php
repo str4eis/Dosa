@@ -78,7 +78,7 @@ class PatientController extends Controller
         return response()->json(null, 204);
     }
 
-    /** @return array{code: string, pin: string} */
+    /** @return array{code: string, pin: string, access_uri: string} */
     private function issueAccess(Patient $patient): array
     {
         $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -96,6 +96,6 @@ class PatientController extends Controller
             'access_pin_hash' => Hash::make($pin),
         ])->save();
 
-        return ['code' => $code, 'pin' => $pin];
+        return ['code' => $code, 'pin' => $pin, 'access_uri' => url('/login?code='.rawurlencode($code).'&pin='.rawurlencode($pin))];
     }
 }

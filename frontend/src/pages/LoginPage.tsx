@@ -8,18 +8,20 @@ import {
 } from "lucide-react"
 import { FormEvent, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useSearchParams } from "react-router-dom"
 import { Button, Card, Logo } from "../components/UI"
 import { useMedication, UserRole } from "../context/MedicationContext"
 import { api, type AuthResponse } from "../services/api"
 
 export default function LoginPage() {
+  const [searchParams] = useSearchParams()
   const [role, setRole] = useState<Exclude<UserRole, null>>("paciente")
   const { authenticate } = useMedication()
   const navigate = useNavigate()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [code, setCode] = useState("")
-  const [pin, setPin] = useState("")
+  const [code, setCode] = useState(() => searchParams.get("code")?.toUpperCase() ?? "")
+  const [pin, setPin] = useState(() => searchParams.get("pin") ?? "")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
 

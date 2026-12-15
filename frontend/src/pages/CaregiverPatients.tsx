@@ -1,4 +1,5 @@
 import { Check, Copy, KeyRound, Search, UserPlus } from "lucide-react"
+import { QRCodeSVG } from "qrcode.react"
 import { useEffect, useState, type FormEvent } from "react"
 import { useSearchParams } from "react-router-dom"
 import CaregiverShell from "../components/CaregiverShell"
@@ -78,7 +79,7 @@ export default function CaregiverPatients() {
 
   const copyAccess = async () => {
     if (!access) return
-    const text = `Acesso DOSA de ${access.patientName}\nCódigo: ${access.code}\nPIN: ${access.pin}\nEntre em ${window.location.origin}/login, escolha Paciente e informe os dois dados.`
+    const text = `Acesso DOSA de ${access.patientName}\nCódigo: ${access.code}\nPIN: ${access.pin}\nAbra o QR Code ou entre em ${window.location.origin}/login.`
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -116,6 +117,7 @@ export default function CaregiverPatients() {
             <div className="access-credentials">
               <div><span>Código</span><code>{access.code}</code></div>
               <div><span>PIN</span><code>{access.pin}</code></div>
+              <div className="flex items-center gap-3"><QRCodeSVG value={`${window.location.origin}/login?code=${encodeURIComponent(access.code)}&pin=${encodeURIComponent(access.pin)}`} size={96} bgColor="#ffffff" fgColor="#073b4c" includeMargin aria-label="QR Code para acesso do paciente" /><span className="text-sm">Escaneie para abrir o acesso preenchido.</span></div>
             </div>
             <p className="text-sm">
               No login, escolha <strong>Paciente</strong> e informe o código e o PIN.
