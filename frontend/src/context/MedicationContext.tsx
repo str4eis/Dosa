@@ -71,7 +71,8 @@ interface ApiMedication {
   patient_id: number | null
   name: string
   dosage: string
-  schedule_time: string
+  schedule_time: string | null
+  schedule_times?: string[] | null
   instructions: string | null
   color?: string | null
   status: "pending" | "confirmed" | "delayed"
@@ -133,21 +134,22 @@ function writeStorage(key: string, value: string | null) {
 }
 
 export function mapMedication(item: ApiMedication): Medication {
+  const scheduleTime = item.schedule_time ?? item.schedule_times?.[0]
   if (
     typeof item.id !== "number" || (typeof item.patient_id !== "number" && item.patient_id !== null) ||
     typeof item.name !== "string" || typeof item.dosage !== "string" ||
-    typeof item.schedule_time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.schedule_time) ||
+    typeof scheduleTime !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleTime) ||
     !(item.instructions === null || typeof item.instructions === "string") ||
     !(item.color === undefined || item.color === null || typeof item.color === "string") ||
     !["pending", "confirmed", "delayed"].includes(item.status)
   ) throw new Error("Dados de medicamento inválidos recebidos da API.")
-  const hour = Number(item.schedule_time.slice(0, 2))
+  const hour = Number(scheduleTime.slice(0, 2))
   return {
     id: item.id,
     patientId: item.patient_id ?? -1,
     name: item.name,
     dosage: item.dosage,
-    time: item.schedule_time,
+    time: scheduleTime,
     period: hour < 12 ? "Manhã" : hour < 18 ? "Tarde" : "Noite",
     instruction: item.instructions || "Sem instruções cadastradas.",
     status: item.status === "confirmed" ? "confirmed" : item.status === "delayed" ? "postponed" : "next",
