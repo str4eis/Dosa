@@ -1,9 +1,12 @@
 import { Check, Copy, KeyRound, Search, UserPlus } from "lucide-react"
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { useSearchParams } from "react-router-dom"
 import CaregiverShell from "../components/CaregiverShell"
 import { Button, Card, StatusBadge } from "../components/UI"
 import { useMedication } from "../context/MedicationContext"
+import { api } from "../services/api"
+
+interface HealthProfile { id: number; name: string; type: "person" | "animal"; age?: number | null; species?: string | null; is_dependent?: boolean }
 
 export default function CaregiverPatients() {
   const { patients, medications, activePatientId, setActivePatientId, addPatient, generatePatientAccess, error } = useMedication()
@@ -16,10 +19,35 @@ export default function CaregiverPatients() {
   const [access, setAccess] = useState<{ patientName: string; code: string; pin: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const [generating, setGenerating] = useState<number | null>(null)
+  const [profiles, setProfiles] = useState<HealthProfile[]>([])
+  const [inviteProfile, setInviteProfile] = useState<HealthProfile | null>(null)
+  const [inviteEmail, setInviteEmail] = useState("")
+  const [inviteSaving, setInviteSaving] = useState(false)
+  const [inviteMessage, setInviteMessage] = useState("")
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   const filteredPatients = patients.filter((patient) =>
     normalize(patient.name).includes(normalize(search.trim())),
   )
+
+  useEffect(() => {
+    api<HealthProfile[]>("/health-profiles").then(setProfiles).catch(() => setProfiles([]))
+  }, [])
+
+  const invite = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!inviteProfile || inviteSaving) return
+    setInviteSaving(true)
+    setInviteMessage("")
+    try {
+      await api(`/health-profiles/${inviteProfile.id}/relationships`, {
+        method: "POST", body: { email: inviteEmail, role: "caregiver", can_read_profile: true, can_administer_doses: true },
+      })
+      setInviteMessage(`Convite enviado para ${inviteEmail}.`)
+      setInviteEmail("")
+    } catch (reason) {
+      setInviteMessage(reason instanceof Error ? reason.message : "Não foi possível enviar o convite.")
+    } finally { setInviteSaving(false) }
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -116,6 +144,16 @@ export default function CaregiverPatients() {
             </form>
           </Card>
         )}
+        {!!profiles.length && <section className="mb-6" aria-labelledby="health-profiles-title">
+          <div className="mb-3"><span className="page-kicker">Uma conta, vários cuidados</span><h2 id="health-profiles-title" className="text-2xl font-bold">Perfis de saúde</h2><p className="text-base-content/70">Seus perfis pessoais, dependentes e animais ficam juntos, com acessos separados.</p></div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {profiles.map((profile) => <Card key={profile.id} className="patient-detail-card">
+              <div className="patient-card-heading"><div className="avatar avatar-placeholder"><div className="w-11 rounded-full bg-secondary text-secondary-content"><span className="text-sm font-bold">{profile.name.slice(0, 1).toUpperCase()}</span></div></div><div><h2>{profile.name}</h2><p>{profile.type === "animal" ? `${profile.species || "Animal"} · Tutor` : profile.is_dependent ? "Pessoa dependente" : "Perfil pessoal"}</p></div><StatusBadge status="success">Próprio</StatusBadge></div>
+              <div className="patient-card-actions"><Button variant="secondary" onClick={() => setInviteProfile(profile)} ariaLabel={`Compartilhar cuidados de ${profile.name}`}><UserPlus /> Compartilhar cuidados</Button></div>
+            </Card>)}
+          </div>
+        </section>}
+        {inviteProfile && <Card className="login-card mb-6"><form onSubmit={invite}><h2>Compartilhar cuidados de {inviteProfile.name}</h2><p className="text-sm text-base-content/65">A pessoa convidada terá sua própria conta e poderá acompanhar apenas o que você autorizar.</p><label>E-mail do convidado<input className="input input-bordered w-full" type="email" required value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} /></label><p className="rounded-box bg-base-200 p-3 text-sm">Permissões iniciais: visualizar o perfil e registrar doses. Alterar tratamentos permanece sob sua autorização.</p>{inviteMessage && <p role="status" className="text-sm">{inviteMessage}</p>}<div className="modal-actions"><Button type="button" variant="secondary" onClick={() => setInviteProfile(null)} ariaLabel="Cancelar convite">Cancelar</Button><Button type="submit" disabled={inviteSaving} ariaLabel="Enviar convite">{inviteSaving ? "Enviando..." : "Enviar convite"}</Button></div></form></Card>}
         <label className="input input-bordered mb-5 flex w-full max-w-xl items-center gap-2">
           <Search className="size-4 opacity-60" aria-hidden="true" />
           <input type="search" className="grow" placeholder="Buscar por nome..." aria-label="Buscar paciente" value={search} onChange={(event) => setSearch(event.target.value)} />

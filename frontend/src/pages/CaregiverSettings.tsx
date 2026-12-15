@@ -1,16 +1,33 @@
 import {
   BellRing,
-  FileDown,
   LockKeyhole,
   MessageCircle,
   ShieldCheck,
 } from "lucide-react"
+import { useEffect, useState } from "react"
 import CaregiverShell from "../components/CaregiverShell"
 import { Button, Card, StatusBadge } from "../components/UI"
 import { useMedication } from "../context/MedicationContext"
+import { api } from "../services/api"
+
+interface NotificationPreferences { reminder_enabled: boolean; overdue_enabled: boolean; caregiver_confirmations: boolean; wellbeing_prompt: boolean; web_push_enabled: boolean }
 
 export default function CaregiverSettings() {
   const { activePatient, logout } = useMedication()
+  const [preferences, setPreferences] = useState<NotificationPreferences | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => { api<NotificationPreferences>("/notification-preferences").then(setPreferences).catch(() => setPreferences(null)) }, [])
+
+  const toggle = async (key: keyof NotificationPreferences) => {
+    if (!preferences || saving) return
+    const next = { ...preferences, [key]: !preferences[key] }
+    setPreferences(next)
+    setSaving(true)
+    try { await api<NotificationPreferences>("/notification-preferences", { method: "PATCH", body: { [key]: next[key] } }) }
+    catch { setPreferences(preferences) }
+    finally { setSaving(false) }
+  }
 
   return (
     <CaregiverShell>
@@ -28,34 +45,22 @@ export default function CaregiverSettings() {
               <BellRing />
               <div>
                 <h2>Notificações & alertas</h2>
-                <p>Essas integrações ainda não estão disponíveis.</p>
+                <p>Escolha quando o Dosa deve lembrar você e sua família.</p>
               </div>
-              <StatusBadge status="warning">Indisponível</StatusBadge>
+              <StatusBadge status="success">Configurável</StatusBadge>
             </div>
-            <div className="settings-list-row">
-              <MessageCircle />
-              <span>Alertas via WhatsApp</span>
-              <strong>Indisponível</strong>
-            </div>
-            <div className="settings-list-row">
-              <ShieldCheck />
-              <span>Chamada de emergência</span>
-              <strong>Indisponível</strong>
-            </div>
+            {preferences && <div className="grid gap-2">
+              {([["reminder_enabled", "Lembrete no horário"], ["overdue_enabled", "Aviso depois do atraso"], ["caregiver_confirmations", "Confirmações para cuidadores"], ["wellbeing_prompt", "Perguntar como estou"]] as [keyof NotificationPreferences, string][]).map(([key, label]) => <label key={key} className="settings-list-row cursor-pointer"><MessageCircle aria-hidden="true" /><span>{label}</span><input type="checkbox" className="toggle toggle-primary" checked={preferences[key]} onChange={() => void toggle(key)} aria-label={label} /></label>)}
+              <label className="settings-list-row cursor-pointer"><BellRing aria-hidden="true" /><span>Ativar notificações deste navegador</span><input type="checkbox" className="toggle toggle-primary" checked={preferences.web_push_enabled} onChange={() => void toggle("web_push_enabled")} aria-label="Ativar notificações deste navegador" /></label>
+            </div>}
           </Card>
           <Card className="report-export-card">
-            <FileDown />
+            <ShieldCheck />
             <h2>Exportação & relatórios</h2>
             <p>
-              Gere um resumo dos horários de {activePatient?.name ?? "um paciente"} para a
-              próxima consulta.
+              Consulte o histórico de {activePatient?.name ?? "um paciente"} na tela e use a captura para levar à próxima consulta.
             </p>
-            <Button
-              onClick={() => window.print()}
-              ariaLabel="Exportar relatório mensal em PDF"
-            >
-              <FileDown /> Exportar relatório em PDF
-            </Button>
+            <Button variant="secondary" onClick={() => window.print()} ariaLabel="Imprimir relatório na tela">Imprimir tela</Button>
           </Card>
           <Card>
             <div className="settings-card-title">
@@ -66,8 +71,7 @@ export default function CaregiverSettings() {
               </div>
             </div>
             <p className="settings-copy">
-              A conta acessa os pacientes cadastrados por ela. O vínculo entre
-              contas ainda não está disponível.
+              Cada vínculo define o que a outra pessoa pode acompanhar. Você pode revisar ou revogar esses acessos pela central de cuidados.
             </p>
             <Button variant="secondary" onClick={() => { void logout() }} ariaLabel="Sair da conta">Sair da conta</Button>
           </Card>

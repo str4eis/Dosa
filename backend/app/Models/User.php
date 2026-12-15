@@ -37,6 +37,11 @@ class User extends Authenticatable
         return $this->hasMany(CareRelationship::class);
     }
 
+    public function notificationPreferences(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(NotificationPreference::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

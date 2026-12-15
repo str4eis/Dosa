@@ -143,6 +143,19 @@ class DosaApiTest extends TestCase
         $this->getJson('/api/wellbeing?health_profile_id='.$profile->id)->assertOk();
     }
 
+    public function test_notification_preferences_are_created_with_safe_defaults_and_can_be_changed(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $this->getJson('/api/notification-preferences')->assertOk()
+            ->assertJsonPath('reminder_enabled', true)
+            ->assertJsonPath('web_push_enabled', false);
+        $this->patchJson('/api/notification-preferences', [
+            'reminder_enabled' => false, 'web_push_enabled' => true,
+        ])->assertOk()->assertJsonPath('reminder_enabled', false)
+            ->assertJsonPath('web_push_enabled', true);
+    }
+
 
     public function test_patient_access_login_is_scoped_and_read_only(): void
     {

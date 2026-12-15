@@ -8,6 +8,7 @@ use App\Http\Controllers\HealthProfileController;
 use App\Http\Controllers\TreatmentController;
 use App\Http\Controllers\DoseOccurrenceController;
 use App\Http\Controllers\WellbeingController;
+use App\Http\Controllers\NotificationPreferenceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('dose-occurrences/{doseOccurrence}/record', [DoseOccurrenceController::class, 'record']);
     Route::get('wellbeing', [WellbeingController::class, 'index']);
     Route::post('wellbeing', [WellbeingController::class, 'store']);
+    Route::get('notification-preferences', [NotificationPreferenceController::class, 'show']);
+    Route::patch('notification-preferences', [NotificationPreferenceController::class, 'update']);
     Route::post('patients/{patient}/access', [PatientController::class, 'generateAccess']);
     Route::apiResource('patients', PatientController::class);
     Route::apiResource('medications', MedicationController::class);
