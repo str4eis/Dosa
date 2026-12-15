@@ -37,4 +37,10 @@ class HealthProfile extends Model
     {
         return $this->hasMany(Treatment::class);
     }
+
+    /** @return HasMany<WellbeingRecord, $this> */
+    public function wellbeingRecords(): HasMany
+    {
+        return $this->hasMany(WellbeingRecord::class);
+    }
 }

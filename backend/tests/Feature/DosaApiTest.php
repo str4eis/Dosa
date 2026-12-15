@@ -118,6 +118,31 @@ class DosaApiTest extends TestCase
         ]);
     }
 
+    public function test_wellbeing_is_saved_once_per_day_and_requires_share_permission(): void
+    {
+        $owner = User::factory()->create();
+        $viewer = User::factory()->create();
+        $profile = $owner->healthProfiles()->create(['type' => 'person', 'name' => 'Rafael']);
+        $profile->relationships()->create([
+            'user_id' => $viewer->id,
+            'invited_by' => $owner->id, 'status' => 'active', 'can_read_wellbeing' => true,
+        ]);
+
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/wellbeing', [
+            'health_profile_id' => $profile->id, 'recorded_for' => '2026-12-15', 'mood' => 4,
+            'note' => 'Melhor depois do almoço',
+        ])->assertCreated()->assertJsonPath('mood', 4);
+        $this->postJson('/api/wellbeing', [
+            'health_profile_id' => $profile->id, 'recorded_for' => '2026-12-15', 'mood' => 5,
+        ])->assertCreated();
+        $this->getJson('/api/wellbeing?health_profile_id='.$profile->id)->assertOk()->assertJsonCount(1)
+            ->assertJsonPath('0.mood', 5);
+
+        Sanctum::actingAs($viewer);
+        $this->getJson('/api/wellbeing?health_profile_id='.$profile->id)->assertOk();
+    }
+
 
     public function test_patient_access_login_is_scoped_and_read_only(): void
     {

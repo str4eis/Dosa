@@ -15,6 +15,9 @@ interface Occurrence {
   recorder?: { id: number; name: string } | null
 }
 
+interface HealthProfileSummary { id: number; name: string; type: "person" | "animal" }
+interface WellbeingRecord { id: number; recorded_for: string; mood: number; note: string | null; recorder?: { name: string } | null }
+
 type DayStatus = "complete" | "partial" | "pending" | "empty"
 
 function dateKey(value: Date | string) {
@@ -31,6 +34,11 @@ export default function PatientHistory() {
   const [occurrences, setOccurrences] = useState<Occurrence[]>([])
   const [selectedDay, setSelectedDay] = useState(dateKey(new Date()))
   const [loading, setLoading] = useState(true)
+  const [profileId, setProfileId] = useState<number | null>(null)
+  const [wellbeing, setWellbeing] = useState<WellbeingRecord[]>([])
+  const [mood, setMood] = useState(0)
+  const [note, setNote] = useState("")
+  const [savingMood, setSavingMood] = useState(false)
   const patientHistory = history.filter((item) => item.patientId === activePatient?.id)
 
   useEffect(() => {
@@ -45,6 +53,33 @@ export default function PatientHistory() {
       .finally(() => { if (mounted) setLoading(false) })
     return () => { mounted = false }
   }, [activePatient?.id])
+
+  useEffect(() => {
+    let mounted = true
+    if (!activePatient) return () => { mounted = false }
+    api<HealthProfileSummary[]>("/health-profiles")
+      .then((profiles) => {
+        const match = profiles.find((profile) => profile.name === activePatient.name && profile.type === "person")
+        if (!match || !mounted) return
+        setProfileId(match.id)
+        return api<WellbeingRecord[]>(`/wellbeing?health_profile_id=${match.id}`)
+      })
+      .then((records) => { if (records && mounted) setWellbeing(records) })
+      .catch(() => { if (mounted) setProfileId(null) })
+    return () => { mounted = false }
+  }, [activePatient?.id, activePatient?.name])
+
+  const saveWellbeing = async () => {
+    if (!profileId || !mood || savingMood) return
+    setSavingMood(true)
+    try {
+      const saved = await api<WellbeingRecord>("/wellbeing", { method: "POST", body: { health_profile_id: profileId, recorded_for: dateKey(new Date()), mood, note: note.trim() || null } })
+      setWellbeing((current) => [...current.filter((item) => item.recorded_for.slice(0, 10) !== saved.recorded_for.slice(0, 10)), saved])
+      setNote("")
+    } finally {
+      setSavingMood(false)
+    }
+  }
 
   const days = useMemo(() => Array.from({ length: 35 }, (_, index) => {
     const date = new Date()
@@ -87,6 +122,16 @@ export default function PatientHistory() {
           <progress className="progress progress-success w-full" value={total ? (totalTaken / total) * 100 : 0} max={100} aria-label="Percentual de doses confirmadas" />
           <p>{loading ? "Carregando ocorrências..." : total ? `${Math.round((totalTaken / total) * 100)}% das doses foram registradas como tomadas.` : "Ainda não há ocorrências datadas para este período."}</p>
         </Card>
+
+        {profileId && <Card className="history-summary">
+          <div className="mb-3"><strong>Como você está se sentindo?</strong><p className="text-sm text-base-content/65">Esse registro é opcional e aparece junto da adesão.</p></div>
+          <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Escala de bem-estar">
+            {["Muito mal", "Mal", "Neutro", "Bem", "Muito bem"].map((label, index) => <button key={label} type="button" role="radio" aria-checked={mood === index + 1} aria-label={label} onClick={() => setMood(index + 1)} className={`rounded-box border p-2 text-center text-xs ${mood === index + 1 ? "border-secondary bg-secondary/10" : "border-base-300"}`}><span className="block text-xl" aria-hidden="true">{["😞", "🙁", "😐", "🙂", "😄"][index]}</span>{label}</button>)}
+          </div>
+          <textarea className="textarea textarea-bordered mt-3 w-full" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Uma observação opcional" aria-label="Observação sobre como estou me sentindo" rows={2} />
+          <button type="button" className="btn btn-secondary mt-2 w-full" disabled={!mood || savingMood} onClick={saveWellbeing}>{savingMood ? "Salvando..." : "Salvar como estou hoje"}</button>
+          {!!wellbeing.length && <p className="mt-2 text-xs text-base-content/55">Último registro: {wellbeing[wellbeing.length - 1].mood}/5 em {dayLabel(wellbeing[wellbeing.length - 1].recorded_for.slice(0, 10))}</p>}
+        </Card>}
 
         <Card className="history-summary">
           <div className="mb-3 flex items-center justify-between gap-3"><div><strong>Visão dos dias</strong><p className="text-sm text-base-content/65">Selecione um dia para ver horários e registros.</p></div><span className="text-xs text-base-content/60">35 dias</span></div>

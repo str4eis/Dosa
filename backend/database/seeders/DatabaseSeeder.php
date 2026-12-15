@@ -38,6 +38,15 @@ class DatabaseSeeder extends Seeder
             'access_pin_hash' => Hash::make('123456'),
         ])->save();
 
+        $ownerProfile = $caregiver->healthProfiles()->firstOrCreate(
+            ['name' => 'Seu Antônio'],
+            ['type' => 'person', 'age' => 82],
+        );
+        $caregiver->healthProfiles()->firstOrCreate(
+            ['name' => 'Dona Helena'],
+            ['type' => 'person', 'age' => 76],
+        );
+
         $antonio->medications()->firstOrCreate(
             ['name' => 'Losartana Potássica', 'schedule_time' => '08:00'],
             ['dosage' => '50mg', 'instructions' => 'Tomar logo após o café da manhã'],
