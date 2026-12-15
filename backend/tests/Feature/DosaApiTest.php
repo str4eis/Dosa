@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
 use Tests\TestCase;
+use Carbon\Carbon;
 
 class DosaApiTest extends TestCase
 {
@@ -90,6 +91,31 @@ class DosaApiTest extends TestCase
         ])->assertCreated()->json('id');
         $this->getJson("/api/treatments/{$treatment}")->assertOk()
             ->assertJsonPath('profile.name', 'Thor');
+    }
+
+    public function test_treatment_medication_generates_dated_occurrences_and_records_the_actor(): void
+    {
+        $owner = User::factory()->create();
+        $profile = $owner->healthProfiles()->create(['type' => 'person', 'name' => 'Rafael']);
+        $treatment = $profile->treatments()->create(['created_by' => $owner->id, 'name' => 'Rotina diária']);
+        $medication = $treatment->medications()->create([
+            'name' => 'Vitamina D', 'dosage' => '1 cápsula', 'schedule_time' => '08:00',
+            'schedule_times' => ['08:00', '20:00'],
+        ]);
+        Sanctum::actingAs($owner);
+
+        $date = Carbon::today()->toDateString();
+        $occurrences = $this->getJson('/api/dose-occurrences?date='.$date)
+            ->assertOk()->assertJsonCount(2)->json();
+        $this->assertSame($medication->id, $occurrences[0]['medication']['id']);
+
+        $this->patchJson('/api/dose-occurrences/'.$occurrences[0]['id'].'/record', [
+            'taken_at' => Carbon::today()->setTime(8, 4)->toIso8601String(),
+        ])->assertOk()->assertJsonPath('status', 'taken')
+            ->assertJsonPath('recorder.id', $owner->id);
+        $this->assertDatabaseHas('dose_occurrences', [
+            'id' => $occurrences[0]['id'], 'status' => 'taken', 'recorded_by' => $owner->id,
+        ]);
     }
 
 
