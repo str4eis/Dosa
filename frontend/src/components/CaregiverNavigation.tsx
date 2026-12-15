@@ -7,7 +7,7 @@ const items = [
     label: "Visão Geral",
     icon: LayoutDashboard,
   },
-  { to: "/cuidador/pacientes", label: "Meus Pacientes", icon: Users },
+  { to: "/cuidador/pacientes", label: "Cuidados", icon: Users },
   { to: "/cuidador/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/cuidador/ajustes", label: "Ajustes", icon: Settings },
 ]
