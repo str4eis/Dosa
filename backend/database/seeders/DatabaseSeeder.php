@@ -39,11 +39,11 @@ class DatabaseSeeder extends Seeder
         ])->save();
 
         $ownerProfile = $caregiver->healthProfiles()->firstOrCreate(
-            ['name' => 'Seu Antônio'],
+            ['legacy_patient_id' => $antonio->id],
             ['type' => 'person', 'age' => 82],
         );
         $caregiver->healthProfiles()->firstOrCreate(
-            ['name' => 'Dona Helena'],
+            ['legacy_patient_id' => $helena->id],
             ['type' => 'person', 'age' => 76],
         );
 

@@ -40,7 +40,7 @@ class PatientController extends Controller
 
         $patient = $request->user()->patients()->create($data);
         HealthProfile::create([
-            'owner_user_id' => $request->user()->id, 'type' => 'person', 'name' => $patient->name,
+            'owner_user_id' => $request->user()->id, 'legacy_patient_id' => $patient->id, 'type' => 'person', 'name' => $patient->name,
             'age' => $patient->age, 'is_dependent' => true,
         ]);
         $access = $this->issueAccess($patient);

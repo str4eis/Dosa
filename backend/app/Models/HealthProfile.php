@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class HealthProfile extends Model
 {
     protected $fillable = [
-        'owner_user_id', 'type', 'name', 'birth_date', 'age', 'species', 'breed',
+        'owner_user_id', 'legacy_patient_id', 'type', 'name', 'birth_date', 'age', 'species', 'breed',
         'weight', 'is_dependent', 'access_code', 'access_pin_hash',
     ];
 
