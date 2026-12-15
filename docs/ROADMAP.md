@@ -19,9 +19,11 @@ Plano de 15/12/2026. A referência visual e funcional é o painel React aprovado
 ## Fase 0 — Preservação e auditoria · Crítica
 
 - [x] Preservar o painel React e o backend Laravel em uma branch de backup.
-- [ ] Validar restauração em ambiente limpo e criar branch isolada de desenvolvimento.
-- [ ] Mapear telas, rotas, componentes reutilizáveis, banco de dados, bugs e fluxos incompletos.
-- [ ] Registrar referências visuais de desktop e celular e executar os testes da base.
+- [x] Validar restauração em ambiente limpo e criar branch isolada de desenvolvimento.
+- [x] Mapear telas, rotas, componentes reutilizáveis, banco de dados, bugs e fluxos incompletos.
+- [x] Registrar referências visuais de desktop e celular e executar os testes da base.
+
+Registro detalhado: [fase-0-auditoria.md](fase-0-auditoria.md).
 
 Aceite — Restaurar a versão aprovada e reproduzir os fluxos originais.
 
