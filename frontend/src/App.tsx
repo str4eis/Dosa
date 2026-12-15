@@ -41,16 +41,21 @@ function ScreenStateSync() {
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { dataStatus, error, retry } = useMedication()
   if (dataStatus === "anonymous") return <Navigate to="/login" replace />
-  if (dataStatus === "loading") return <main className="auth-main" role="status">Carregando dados...</main>
+  if (dataStatus === "loading") return (
+    <main className="auth-main flex items-center justify-center gap-3" role="status">
+      <span className="loading loading-spinner loading-md" aria-hidden="true" />
+      <span>Carregando dados...</span>
+    </main>
+  )
   if (dataStatus === "error") return (
     <main className="auth-main">
-      <p role="alert">{error}</p>
+      <div role="alert" className="alert alert-error mb-4">{error}</div>
       <button className="btn btn-primary" onClick={retry}>Tentar novamente</button>
     </main>
   )
   return (
     <>
-      {error && <div role="alert" className="api-error">{error}</div>}
+      {error && <div role="alert" className="alert alert-error rounded-none">{error}</div>}
       {children}
     </>
   )

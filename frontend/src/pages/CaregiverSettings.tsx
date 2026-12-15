@@ -30,7 +30,7 @@ export default function CaregiverSettings() {
                 <h2>Notificações & alertas</h2>
                 <p>Essas integrações ainda não estão disponíveis.</p>
               </div>
-              <StatusBadge status="info">Indisponível</StatusBadge>
+              <StatusBadge status="warning">Indisponível</StatusBadge>
             </div>
             <div className="settings-list-row">
               <MessageCircle />

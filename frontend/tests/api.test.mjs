@@ -87,7 +87,8 @@ test("public login errors and stale 401 responses do not erase another session",
 })
 
 test("API response mapping handles optional patient age and medication statuses", () => {
-  assert.deepEqual(mappings.mapPatient({ id: 1, name: "Paciente" }), { id: 1, name: "Paciente", age: null })
+  assert.deepEqual(mappings.mapPatient({ id: 1, name: "Paciente" }), { id: 1, name: "Paciente", age: null, accessCode: null })
+  assert.equal(mappings.mapPatient({ id: 2, name: "Com acesso", access_code: "DOSA-ABC123" }).accessCode, "DOSA-ABC123")
   const medication = { id: 2, patient_id: 1, name: "Remédio", dosage: "5mg", schedule_time: "08:00", instructions: null }
   assert.equal(mappings.mapMedication({ ...medication, status: "delayed" }).status, "postponed")
   assert.equal(mappings.mapMedication({ ...medication, status: "confirmed" }).status, "confirmed")

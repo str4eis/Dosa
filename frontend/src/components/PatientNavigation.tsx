@@ -9,7 +9,10 @@ const items = [
 
 export default function PatientNavigation() {
   return (
-    <nav className="bottom-nav patient-nav" aria-label="Navegação do paciente">
+    <nav
+      className="dock dock-md patient-nav border-t border-base-300 bg-base-100"
+      aria-label="Navegação do paciente"
+    >
       {items.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={label}

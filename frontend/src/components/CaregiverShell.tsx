@@ -33,17 +33,23 @@ export default function CaregiverShell({
           </Button>
         </div>
         <div className="patient-selector">
-          <span className="avatar">{activePatient?.initials ?? "?"}</span>
+          <div className="avatar avatar-placeholder">
+            <div className="w-11 rounded-full bg-secondary text-secondary-content">
+              <span className="text-sm font-bold">{activePatient?.initials ?? "TP"}</span>
+            </div>
+          </div>
           <label>
-            Paciente ativo
+            {activePatient ? "Paciente ativo" : "Visão geral"}
             <select
+              className="select select-ghost font-bold"
               value={activePatientId ?? ""}
               onChange={(event) =>
-                setActivePatientId(Number(event.target.value))
+                setActivePatientId(event.target.value ? Number(event.target.value) : null)
               }
               aria-label="Selecionar paciente ativo"
             >
               {!patients.length && <option value="">Nenhum paciente cadastrado</option>}
+              {patients.length > 0 && <option value="">Todos os pacientes</option>}
               {patients.map((patient) => (
                 <option key={patient.id} value={patient.id}>
                   {patient.name}

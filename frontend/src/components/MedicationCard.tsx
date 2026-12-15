@@ -20,7 +20,13 @@ export default function MedicationCard({
             ? "success"
             : "brand"
       }
-      className="medication-row"
+      className="medication-row med-card-colored"
+      style={{
+        background: medication.color.bg,
+        borderColor: medication.color.dot,
+        "--med-accent": medication.color.dot,
+              "--med-bg": medication.color.bg,
+      } as React.CSSProperties}
     >
       <div className="medication-time">
         <strong>{medication.time}</strong>
@@ -28,13 +34,29 @@ export default function MedicationCard({
       </div>
       <div className="medication-body">
         <div className="medication-heading">
-          <div className="medicine-image">
+          <div
+            className="medicine-image"
+            style={{
+              background: "rgba(255,255,255,.72)",
+              borderColor: medication.color.dot,
+              color: medication.color.ink,
+            }}
+          >
             <MedicationIcon aria-hidden="true" />
           </div>
           <div>
-            <h3>
-              {medication.name} {medication.dosage}
-            </h3>
+            <div className="medication-title-row">
+              <h3>
+                {medication.name} {medication.dosage}
+              </h3>
+              <span
+                className="med-color-name"
+                style={{ "--med-ink": medication.color.ink } as React.CSSProperties}
+              >
+                <span className="med-color-dot" style={{ background: medication.color.dot }} aria-hidden="true" />
+                {medication.color.name}
+              </span>
+            </div>
             <p>{medication.instruction}</p>
           </div>
           {effectiveStatus === "confirmed" && (

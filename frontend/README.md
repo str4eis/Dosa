@@ -1,5 +1,7 @@
 # Frontend DOSA
 
+Interface em React + TypeScript + Vite, com **Tailwind CSS 4** e **daisyUI 5** (tema `dosa`, definido em `src/index.css`). A navegação usa o componente `dock`; formulários, botões, cards, badges, modal, progresso e toggles vêm do daisyUI.
+
 Execute `npm install` e `npm run dev` em `frontend/`. A API padrão é
 `http://127.0.0.1:8000/api`; para alterá-la, defina `VITE_API_URL` no ambiente
 ou em `.env.local` e reinicie o Vite. O CORS atual do backend permite somente

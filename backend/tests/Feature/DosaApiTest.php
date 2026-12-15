@@ -45,6 +45,41 @@ class DosaApiTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
     }
 
+
+    public function test_patient_access_login_is_scoped_and_read_only(): void
+    {
+        $owner = User::factory()->create();
+        $patient = $owner->patients()->create(['name' => 'Paciente com acesso']);
+        $medication = $patient->medications()->create([
+            'name' => 'Losartana', 'dosage' => '50mg', 'schedule_time' => '08:00',
+        ]);
+
+        $ownerToken = $owner->createToken('caregiver-test')->plainTextToken;
+        $access = $this->postJson("/api/patients/{$patient->id}/access", [], [
+            'Authorization' => "Bearer $ownerToken",
+        ])->assertOk()
+            ->assertJsonStructure(['code', 'pin'])
+            ->json();
+        $this->app['auth']->forgetGuards();
+
+        $login = $this->postJson('/api/patient/login', [
+            'code' => $access['code'],
+            'pin' => $access['pin'],
+        ])->assertOk()->assertJsonPath('patient.id', $patient->id);
+
+        $headers = ['Authorization' => 'Bearer '.$login->json('token')];
+        $this->getJson('/api/patients', $headers)->assertOk()
+            ->assertJsonCount(1)->assertJsonPath('0.id', $patient->id);
+        $this->getJson('/api/medications', $headers)->assertOk()
+            ->assertJsonCount(1)->assertJsonPath('0.id', $medication->id);
+        $this->getJson('/api/user', $headers)->assertOk()
+            ->assertJsonPath('patient.id', $patient->id);
+        $this->postJson('/api/medications', [
+            'patient_id' => $patient->id, 'name' => 'Novo', 'dosage' => '1mg', 'schedule_time' => '09:00',
+        ], $headers)->assertForbidden();
+        $this->postJson("/api/patients/{$patient->id}/access", [], $headers)->assertForbidden();
+    }
+
     public function test_anonymous_requests_cannot_access_api_resources(): void
     {
         $this->getJson('/api/patients')->assertUnauthorized();

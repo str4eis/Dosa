@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Medication extends Model
 {
-    protected $fillable = ['name', 'dosage', 'schedule_time', 'instructions'];
+    protected $fillable = ['name', 'dosage', 'schedule_time', 'instructions', 'color'];
 
     /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo

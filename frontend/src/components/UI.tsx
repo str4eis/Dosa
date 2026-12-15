@@ -35,7 +35,15 @@ export function Button({
   type?: "button" | "submit"
   disabled?: boolean
 }) {
-  const styles = `btn btn-${variant} ${className}`
+  const variantClass =
+    variant === "secondary"
+      ? "btn-outline btn-secondary"
+      : variant === "danger"
+        ? "btn-error"
+        : variant === "ghost"
+          ? "btn-ghost text-secondary"
+          : "btn-primary"
+  const styles = `btn ${variantClass} ${className}`
   if (to) {
     return (
       <Link to={to} className={styles} aria-label={ariaLabel}>
@@ -60,14 +68,17 @@ export function Card({
   children,
   className = "",
   accent,
+  style,
 }: {
   children: React.ReactNode
   className?: string
   accent?: "brand" | "success" | "danger" | "warning"
+  style?: React.CSSProperties
 }) {
   return (
     <section
-      className={`card ${accent ? `card-accent-${accent}` : ""} ${className}`}
+      className={`card dosa-card bg-base-100 p-5 ${className}`}
+      style={style}
     >
       {children}
     </section>
@@ -81,7 +92,25 @@ export function StatusBadge({
   status: "success" | "warning" | "danger" | "info"
   children: React.ReactNode
 }) {
-  return <span className={`badge badge-${status}`}>{children}</span>
+  const toneClass = {
+    success: "badge-success",
+    warning: "badge-warning",
+    danger: "badge-error",
+    info: "badge-info",
+  }[status]
+  const textClass = {
+    success: "text-success",
+    warning: "text-warning",
+    danger: "text-error",
+    info: "text-info",
+  }[status]
+  return (
+    <span
+      className={`badge badge-soft ${toneClass} ${textClass} gap-1 [&_svg]:size-3.5`}
+    >
+      {children}
+    </span>
+  )
 }
 
 export function IconTile({
@@ -113,7 +142,11 @@ export function SectionTitle({
     <div
       className={centered ? "section-heading text-center" : "section-heading"}
     >
-      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      {eyebrow && (
+        <span className="badge badge-outline badge-secondary gap-2 px-4 py-3 text-sm">
+          {eyebrow}
+        </span>
+      )}
       <h2>{title}</h2>
       {description && <p>{description}</p>}
     </div>

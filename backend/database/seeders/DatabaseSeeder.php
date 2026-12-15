@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -27,6 +28,15 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Dona Helena'],
             ['age' => 76],
         );
+
+        $antonio->forceFill([
+            'access_code' => 'DOSA-ANT01',
+            'access_pin_hash' => Hash::make('123456'),
+        ])->save();
+        $helena->forceFill([
+            'access_code' => 'DOSA-HEL01',
+            'access_pin_hash' => Hash::make('123456'),
+        ])->save();
 
         $antonio->medications()->firstOrCreate(
             ['name' => 'Losartana Potássica', 'schedule_time' => '08:00'],

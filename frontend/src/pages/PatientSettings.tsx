@@ -20,15 +20,14 @@ function Toggle({
   label: string
 }) {
   return (
-    <button
-      className={`toggle ${checked ? "on" : ""}`}
+    <input
+      type="checkbox"
+      className="toggle toggle-primary toggle-lg"
       role="switch"
-      aria-checked={checked}
+      checked={checked}
       aria-label={label}
-      onClick={onChange}
-    >
-      <span />
-    </button>
+      onChange={onChange}
+    />
   )
 }
 
@@ -108,7 +107,7 @@ export default function PatientSettings() {
             </StatusBadge>
           </div>
           <div
-            className="font-options"
+            className="join mt-4 w-full"
             role="radiogroup"
             aria-label="Tamanho das letras"
           >
@@ -120,14 +119,16 @@ export default function PatientSettings() {
               ([value, letter, label]) => (
                 <button
                   key={value}
-                  className={fontScale === value ? "active" : ""}
+                  className={`btn join-item h-auto flex-1 flex-col py-3 ${
+                    fontScale === value ? "btn-primary" : "btn-outline"
+                  }`}
                   onClick={() => setFontScale(value)}
                   role="radio"
                   aria-checked={fontScale === value}
                   aria-label={`Tamanho ${label}`}
                 >
-                  <strong>{letter}</strong>
-                  <span>{label}</span>
+                  <strong className="text-lg">{letter}</strong>
+                  <span className="text-xs font-medium">{label}</span>
                 </button>
               ),
             )}
@@ -168,18 +169,24 @@ export default function PatientSettings() {
               <p>Som que toca na caixa e no telefone.</p>
             </div>
           </div>
-          <div className="volume-options">
+          <div className="join mt-3 w-full">
             <button
-              className={alarmVolume === "medium" ? "active" : ""}
+              className={`btn join-item flex-1 ${
+                alarmVolume === "medium" ? "btn-primary" : "btn-outline"
+              }`}
               onClick={() => setAlarmVolume("medium")}
               aria-label="Volume médio"
+              aria-pressed={alarmVolume === "medium"}
             >
               Médio (normal)
             </button>
             <button
-              className={alarmVolume === "high" ? "active" : ""}
+              className={`btn join-item flex-1 ${
+                alarmVolume === "high" ? "btn-primary" : "btn-outline"
+              }`}
               onClick={() => setAlarmVolume("high")}
               aria-label="Volume alto"
+              aria-pressed={alarmVolume === "high"}
             >
               Alto (forte)
             </button>

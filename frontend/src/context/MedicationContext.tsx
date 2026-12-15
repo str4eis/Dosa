@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
-import { api, clearSession, getToken, saveSession, type AuthResponse, type AuthUser } from "../services/api"
+import { api, clearSession, getToken, saveSession, type AuthMe, type AuthResponse, type AuthUser } from "../services/api"
+import { medicationColor, medicationColorByKey, type MedicationColor } from "../utils/medicationColors"
 
 export type FontScale = "normal" | "large" | "xlarge"
 export type MedicationStatus = "confirmed" | "next" | "postponed"
@@ -11,7 +12,18 @@ export interface Patient {
   name: string
   initials: string
   age: number | null
+  accessCode: string | null
   adherence: number | null
+}
+
+export interface PatientAccess {
+  code: string
+  pin: string
+}
+
+export interface PatientCreation {
+  patient: PatientData
+  access: PatientAccess
 }
 
 export interface Medication {
@@ -23,6 +35,7 @@ export interface Medication {
   period: string
   instruction: string
   status: MedicationStatus
+  color: MedicationColor
 }
 
 export interface DoseHistory {
@@ -33,21 +46,24 @@ export interface DoseHistory {
   dosage: string
   scheduledTime: string
   status: "taken" | "pending"
+  color: MedicationColor
 }
 
 export interface NewMedication {
   name: string
   dosage: string
   time: string
+  color: string
 }
 
 interface ApiPatient {
   id: number
   name: string
   age?: number | null
+  access_code?: string | null
 }
 
-type PatientData = Omit<ApiPatient, "age"> & { age: number | null }
+type PatientData = Omit<ApiPatient, "age" | "access_code"> & { age: number | null; accessCode: string | null }
 
 interface ApiMedication {
   id: number
@@ -56,6 +72,7 @@ interface ApiMedication {
   dosage: string
   schedule_time: string
   instructions: string | null
+  color?: string | null
   status: "pending" | "confirmed" | "delayed"
 }
 
@@ -74,11 +91,12 @@ interface MedicationContextValue {
   retry: () => void
   authenticate: (session: AuthResponse, role: Exclude<UserRole, null>) => void
   logout: () => Promise<boolean>
-  setActivePatientId: (id: number) => void
+  setActivePatientId: (id: number | null) => void
   confirmDose: (medicationId: number) => Promise<boolean>
   postponeDose: (medicationId: number) => Promise<{ time: string } | null>
   addMedication: (medication: NewMedication) => Promise<boolean>
-  addPatient: (patient: { name: string; age?: number }) => Promise<boolean>
+  addPatient: (patient: { name: string; age?: number }) => Promise<PatientCreation | null>
+  generatePatientAccess: (patientId: number) => Promise<PatientAccess | null>
   fontScale: FontScale
   voiceAlerts: boolean
   highContrast: boolean
@@ -119,6 +137,7 @@ export function mapMedication(item: ApiMedication): Medication {
     typeof item.name !== "string" || typeof item.dosage !== "string" ||
     typeof item.schedule_time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.schedule_time) ||
     !(item.instructions === null || typeof item.instructions === "string") ||
+    !(item.color === undefined || item.color === null || typeof item.color === "string") ||
     !["pending", "confirmed", "delayed"].includes(item.status)
   ) throw new Error("Dados de medicamento inválidos recebidos da API.")
   const hour = Number(item.schedule_time.slice(0, 2))
@@ -131,15 +150,17 @@ export function mapMedication(item: ApiMedication): Medication {
     period: hour < 12 ? "Manhã" : hour < 18 ? "Tarde" : "Noite",
     instruction: item.instructions || "Sem instruções cadastradas.",
     status: item.status === "confirmed" ? "confirmed" : item.status === "delayed" ? "postponed" : "next",
+    color: medicationColorByKey(item.color) ?? medicationColor(item.id),
   }
 }
 
 export function mapPatient(item: ApiPatient): PatientData {
   if (!item || typeof item.id !== "number" || typeof item.name !== "string" ||
-    (item.age != null && typeof item.age !== "number")) {
+    (item.age != null && typeof item.age !== "number") ||
+    !(item.access_code === undefined || item.access_code === null || typeof item.access_code === "string")) {
     throw new Error("Dados de paciente inválidos recebidos da API.")
   }
-  return { id: item.id, name: item.name, age: item.age ?? null }
+  return { id: item.id, name: item.name, age: item.age ?? null, accessCode: item.access_code ?? null }
 }
 
 function message(error: unknown) {
@@ -204,7 +225,15 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
     setError(null)
     const load = async () => {
       try {
-        const authenticatedUser = await api<AuthUser>("/user")
+        const auth = await api<AuthMe>("/user")
+        const authenticatedUser = auth.user
+        if (auth.patient) {
+          setUserRoleState("paciente")
+          writeStorage("dosa-user-role", "paciente")
+        } else {
+          setUserRoleState((current) => current === "paciente" ? "cuidador" : current)
+          writeStorage("dosa-user-role", "cuidador")
+        }
         const [patientData, medicationData] = await Promise.all([
           api<ApiPatient[]>("/patients"),
           api<ApiMedication[]>("/medications"),
@@ -218,7 +247,16 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
         setUser(authenticatedUser)
         setRawPatients(mappedPatients)
         setMedications(mapped)
-        setActivePatientId((current) => mappedPatients.some((patient) => patient.id === current) ? current : mappedPatients[0]?.id ?? null)
+        setActivePatientId((current) => {
+          if (auth.patient) {
+            return mappedPatients.some((patient) => patient.id === current)
+              ? current
+              : mappedPatients[0]?.id ?? null
+          }
+          return current !== null && mappedPatients.some((patient) => patient.id === current)
+            ? current
+            : null
+        })
         setDataStatus("ready")
       } catch (loadError) {
         if (cancelled || getToken() !== token) return
@@ -254,6 +292,7 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
     dosage: medication.dosage,
     scheduledTime: medication.time,
     status: medication.status === "confirmed" ? "taken" : "pending",
+    color: medication.color,
   }))
 
   const setUserRole = (role: UserRole) => {
@@ -284,17 +323,34 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
   const addPatient = async (patient: { name: string; age?: number }) => {
     try {
       setError(null)
-      const created = mapPatient(await api<ApiPatient>("/patients", { method: "POST", body: patient }))
-      if (getToken() !== token) return false
-      setRawPatients((current) => [...current, created])
-      setActivePatientId(created.id)
-      return true
+      const created = await api<ApiPatient & { access: PatientAccess }>("/patients", {
+        method: "POST", body: patient,
+      })
+      if (getToken() !== token) return null
+      const mapped = mapPatient(created)
+      setRawPatients((current) => [...current, mapped])
+      setActivePatientId(mapped.id)
+      return { patient: mapped, access: created.access }
     } catch (operationError) {
       if (getToken() === token) setError(message(operationError))
-      return false
+      return null
     }
   }
-  const addMedication = async ({ name, dosage, time }: NewMedication) => {
+  const generatePatientAccess = async (patientId: number) => {
+    try {
+      setError(null)
+      const access = await api<PatientAccess>(`/patients/${patientId}/access`, { method: "POST" })
+      if (getToken() !== token) return null
+      setRawPatients((current) => current.map((patient) =>
+        patient.id === patientId ? { ...patient, accessCode: access.code } : patient,
+      ))
+      return access
+    } catch (operationError) {
+      if (getToken() === token) setError(message(operationError))
+      return null
+    }
+  }
+  const addMedication = async ({ name, dosage, time, color }: NewMedication) => {
     if (activePatientId === null) {
       setError("Selecione ou cadastre um paciente antes de adicionar um medicamento.")
       return false
@@ -302,7 +358,7 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
     try {
       setError(null)
       const created = await api<ApiMedication>("/medications", {
-        method: "POST", body: { patient_id: activePatientId, name, dosage, schedule_time: time },
+        method: "POST", body: { patient_id: activePatientId, name, dosage, schedule_time: time, color },
       })
       if (getToken() !== token) return false
       setMedications((current) => [...current, mapMedication(created)])
@@ -348,7 +404,7 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
       patients, medications, history, activePatient, activePatientId,
       adherence: activePatient?.adherence ?? null,
       dataStatus, error, user, retry, authenticate, logout, setActivePatientId,
-      confirmDose, postponeDose, addMedication, addPatient,
+      confirmDose, postponeDose, addMedication, addPatient, generatePatientAccess,
       fontScale, voiceAlerts, highContrast, alarmVolume, userRole, activeScreen,
       setFontScale, setVoiceAlerts, setHighContrast, setAlarmVolume, setUserRole, setActiveScreen,
     }}>

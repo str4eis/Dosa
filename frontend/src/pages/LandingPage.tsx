@@ -38,10 +38,10 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="hero">
+        <section className="landing-hero">
           <div className="container hero-grid">
             <div className="hero-copy">
-              <span className="eyebrow">
+              <span className="badge badge-outline badge-secondary gap-2 px-4 py-3">
                 <ShieldCheck /> Tecnologia que cuida de verdade
               </span>
               <h1>
@@ -95,7 +95,7 @@ export default function LandingPage() {
                 <strong>50 mg • 1 comprimido</strong>
                 <p>Tomar logo após o café da manhã com água.</p>
               </div>
-              <div className="demo-button" aria-hidden="true">
+              <div className="btn btn-primary btn-lg btn-block pointer-events-none" aria-hidden="true">
                 <CheckCircle2 /> Tomei meu remédio
               </div>
             </Card>
@@ -178,18 +178,10 @@ export default function LandingPage() {
             <p>Cuidado com medicação mais humano, acessível e conectado.</p>
           </div>
           <div>
-            <h3>Segurança</h3>
-            <p>
-              <ShieldCheck /> Conforme LGPD
-            </p>
-            <p>
-              <LockKeyhole /> Dados criptografados
-            </p>
-          </div>
-          <div>
-            <h3>Suporte</h3>
-            <a href="tel:+5511984521100">Central de ajuda</a>
-            <a href="mailto:ajuda@dosa.app">ajuda@dosa.app</a>
+            <h3>Contato</h3>
+            <a href="mailto:rpss1@discente.ifpe.edu.br">
+              rpss1@discente.ifpe.edu.br
+            </a>
           </div>
         </div>
       </footer>

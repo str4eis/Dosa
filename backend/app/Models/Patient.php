@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Patient extends Model
 {
+    protected $hidden = ['access_pin_hash'];
+
     protected $fillable = ['name', 'age', 'phone'];
 
     /** @return BelongsTo<User, $this> */

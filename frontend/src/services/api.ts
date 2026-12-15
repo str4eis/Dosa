@@ -8,9 +8,21 @@ export interface AuthUser {
   email: string
 }
 
+export interface AuthPatient {
+  id: number
+  name: string
+  age?: number | null
+}
+
 export interface AuthResponse {
   token: string
   user: AuthUser
+  patient?: AuthPatient | null
+}
+
+export interface AuthMe {
+  user: AuthUser
+  patient: AuthPatient | null
 }
 
 export class ApiError extends Error {

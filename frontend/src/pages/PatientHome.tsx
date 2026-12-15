@@ -70,7 +70,10 @@ export default function PatientHome() {
           <p>Tudo pronto para cuidar da sua saúde hoje.</p>
           <div role="status" aria-atomic="true">
             {feedback && feedback.patientId === activePatient?.id && feedback.message && (
-              <div className="instruction-box">
+              <div
+                className={`alert ${feedback.success ? "alert-success" : "alert-info"}`}
+                role="status"
+              >
                 {feedback.success ? (
                   <CheckCircle2 aria-hidden="true" />
                 ) : (
@@ -85,7 +88,16 @@ export default function PatientHome() {
         </Card>
 
         {currentDose && MedicationIcon ? (
-          <Card className="current-dose-card" accent="brand">
+          <Card
+            className="current-dose-card med-card-colored"
+            accent="brand"
+            style={{
+              background: currentDose.color.bg,
+              borderColor: currentDose.color.dot,
+              "--med-accent": currentDose.color.dot,
+              "--med-bg": currentDose.color.bg,
+            } as React.CSSProperties}
+          >
             <div className="dose-status">
               <StatusBadge status="warning">
                 <AlarmClock />{" "}
@@ -96,19 +108,34 @@ export default function PatientHome() {
               <strong>{currentDose.time}</strong>
             </div>
             <div className="dose-identification">
-              <div className="dose-photo">
+              <div
+                className="dose-photo"
+                style={{
+                  background: "rgba(255,255,255,.72)",
+                  borderColor: currentDose.color.dot,
+                  color: currentDose.color.ink,
+                }}
+              >
                 <MedicationIcon aria-hidden="true" />
               </div>
+              <span
+                className="med-color-name"
+                style={{ "--med-ink": currentDose.color.ink } as React.CSSProperties}
+              >
+                <span className="med-color-dot" style={{ background: currentDose.color.dot }} aria-hidden="true" />
+                {currentDose.color.name}
+              </span>
               <small>{currentDose.period}</small>
               <h2>{currentDose.name}</h2>
               <strong>{currentDose.dosage}</strong>
             </div>
-            <div className="instruction-box">
+            <div className="instruction-box" style={{ background: "rgba(255,255,255,.65)" }}>
               <Info />
               <p>{currentDose.instruction}</p>
             </div>
             <div className="patient-actions">
               <Button
+                className="btn-lg"
                 disabled={saving}
                 onClick={async () => {
                   if (saving || !activePatient) return
@@ -136,7 +163,7 @@ export default function PatientHome() {
                   const postponed = await postponeDose(currentDose.id)
                   setFeedback({
                     patientId: activePatient.id,
-                    success: postponed !== null,
+                    success: false,
                     message: postponed
                       ? `Dose de ${currentDose.name} adiada para ${postponed.time}.`
                       : "Não foi possível adiar a dose.",
@@ -172,7 +199,16 @@ export default function PatientHome() {
               <h2>Próxima dose</h2>
               <span>{nextDose.period}</span>
             </div>
-            <Card className="next-dose-card">
+            <Card
+              className="next-dose-card med-card-colored"
+              accent="brand"
+              style={{
+                background: nextDose.color.bg,
+                borderColor: nextDose.color.dot,
+                "--med-accent": nextDose.color.dot,
+              "--med-bg": nextDose.color.bg,
+              } as React.CSSProperties}
+            >
               <span className="icon-tile icon-tile-blue">
                 <Pill />
               </span>
@@ -186,6 +222,13 @@ export default function PatientHome() {
                 <h3>
                   {nextDose.name} {nextDose.dosage}
                 </h3>
+                <span
+                  className="med-color-name"
+                  style={{ "--med-ink": nextDose.color.ink } as React.CSSProperties}
+                >
+                  <span className="med-color-dot" style={{ background: nextDose.color.dot }} aria-hidden="true" />
+                  {nextDose.color.name}
+                </span>
                 <p>{nextDose.instruction}</p>
                 <small>
                   <Clock3 /> Aguardando horário

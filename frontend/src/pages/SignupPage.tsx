@@ -1,22 +1,11 @@
-import {
-  ArrowRight,
-  Check,
-  HeartHandshake,
-  LockKeyhole,
-  UserRound,
-} from "lucide-react"
+import { ArrowRight, KeyRound, LockKeyhole } from "lucide-react"
 import { useState, type FormEvent } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
-import { Button, IconTile, Logo } from "../components/UI"
+import { useNavigate } from "react-router-dom"
+import { Button, Logo } from "../components/UI"
 import { useMedication } from "../context/MedicationContext"
 import { api, type AuthResponse } from "../services/api"
 
 export default function SignupPage() {
-  const [searchParams] = useSearchParams()
-  const requestedProfile = searchParams.get("perfil")
-  const [profile, setProfile] = useState<"patient" | "caregiver">(
-    requestedProfile === "caregiver" ? "caregiver" : "patient",
-  )
   const { authenticate } = useMedication()
   const navigate = useNavigate()
   const [name, setName] = useState("")
@@ -28,15 +17,16 @@ export default function SignupPage() {
   const continueToApp = async (event: FormEvent) => {
     event.preventDefault()
     if (loading) return
-    const patient = profile === "patient"
     setLoading(true)
     setError("")
     try {
       const session = await api<AuthResponse>("/register", {
-        method: "POST", public: true, body: { name, email, password },
+        method: "POST",
+        public: true,
+        body: { name, email, password },
       })
-      authenticate(session, patient ? "paciente" : "cuidador")
-      navigate(patient ? "/paciente/home" : "/cuidador/dashboard")
+      authenticate(session, "cuidador")
+      navigate("/cuidador/dashboard")
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Não foi possível criar a conta.")
     } finally {
@@ -48,79 +38,66 @@ export default function SignupPage() {
     <div className="auth-page">
       <header className="simple-header">
         <Logo />
-        <span className="secure-pill">
+        <span className="badge badge-outline badge-secondary gap-2 py-3">
           <LockKeyhole /> Acesso seguro
         </span>
       </header>
       <main className="auth-main">
         <div className="section-heading text-center">
-          <span className="eyebrow">Cadastro rápido</span>
-          <h1>Como você deseja utilizar a DOSA hoje?</h1>
+          <span className="badge badge-outline badge-secondary gap-2 px-4 py-3">
+            Conta de cuidador
+          </span>
+          <h1>Crie sua conta de cuidador.</h1>
           <p>
-            Escolha o perfil para adaptar o tamanho dos botões, a navegação e os
-            alertas. A conta criada é de cuidador; o modo paciente usa os
-            pacientes cadastrados nessa conta.
+            A conta do cuidador gerencia os pacientes. Cada paciente recebe um
+            código e um PIN de acesso gerados por você, sem precisar de e-mail.
           </p>
         </div>
 
-        <div
-          className="profile-grid"
-          role="radiogroup"
-          aria-label="Escolha seu perfil"
-        >
-          <button
-            type="button"
-            className={`profile-card ${
-              profile === "patient" ? "selected" : ""
-            }`}
-            onClick={() => setProfile("patient")}
-            role="radio"
-            aria-checked={profile === "patient"}
-            aria-label="Sou paciente"
-          >
-            <IconTile icon={UserRound} />
-            <div>
-              <h2>Sou Paciente</h2>
-              <p>
-                Quero ver meus remédios com botões grandes e confirmar minhas
-                doses sem complicação.
-              </p>
-              <strong>Modo acessível e simplificado</strong>
-            </div>
-            {profile === "patient" && <Check aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            className={`profile-card caregiver ${
-              profile === "caregiver" ? "selected" : ""
-            }`}
-            onClick={() => setProfile("caregiver")}
-            role="radio"
-            aria-checked={profile === "caregiver"}
-            aria-label="Sou cuidador ou familiar"
-          >
-            <IconTile icon={HeartHandshake} tone="mint" />
-            <div>
-              <h2>Sou Cuidador ou Familiar</h2>
-              <p>
-                Quero gerenciar medicamentos, horários, pacientes e alertas de
-                dose.
-              </p>
-              <strong>Dashboard clínico e relatórios</strong>
-            </div>
-            {profile === "caregiver" && <Check aria-hidden="true" />}
-          </button>
-        </div>
-
-        <div className="login-card card">
+        <div className="login-card card border border-base-300 bg-base-100">
           <form onSubmit={continueToApp}>
-            <p>Perfil selecionado: <strong>{profile === "patient" ? "Paciente" : "Cuidador ou familiar"}</strong></p>
-            <label>Nome <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required maxLength={255} /></label>
-            <label>E-mail <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required maxLength={255} /></label>
-            <label>Senha (mínimo de 8 caracteres) <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} required /></label>
-            {error && <p role="alert">{error}</p>}
-            <Button type="submit" disabled={loading} ariaLabel="Criar conta">
-              {loading ? "Criando conta..." : "Criar conta"} <ArrowRight />
+            <p className="flex items-center gap-2 text-sm text-base-content/70">
+              <KeyRound className="size-4 text-secondary" aria-hidden="true" />
+              Você poderá cadastrar quantos pacientes precisar.
+            </p>
+            <label>
+              Nome
+              <input
+                className="input input-bordered w-full"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                autoComplete="name"
+                required
+                maxLength={255}
+              />
+            </label>
+            <label>
+              E-mail
+              <input
+                className="input input-bordered w-full"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                required
+                maxLength={255}
+              />
+            </label>
+            <label>
+              Senha (mínimo de 8 caracteres)
+              <input
+                className="input input-bordered w-full"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </label>
+            {error && <p role="alert" className="alert alert-error text-sm">{error}</p>}
+            <Button type="submit" disabled={loading} ariaLabel="Criar conta de cuidador">
+              {loading ? "Criando conta..." : "Criar conta de cuidador"} <ArrowRight />
             </Button>
           </form>
         </div>

@@ -38,17 +38,16 @@ export default function PatientHistory() {
               {taken} de {patientHistory.length}
             </strong>
           </div>
-          <div className="progress">
-            <span
-              style={{
-                width: `${
-                  patientHistory.length
-                    ? (taken / patientHistory.length) * 100
-                    : 0
-                }%`,
-              }}
-            />
-          </div>
+          <progress
+            className="progress progress-success w-full"
+            value={
+              patientHistory.length
+                ? (taken / patientHistory.length) * 100
+                : 0
+            }
+            max={100}
+            aria-label="Medicamentos confirmados no histórico"
+          />
           <p>O histórico com data e horário das confirmações ainda não está disponível.</p>
         </Card>
         <section className="history-list" aria-label="Status dos medicamentos">
@@ -56,7 +55,13 @@ export default function PatientHistory() {
             <Card
               key={item.id}
               accent={item.status === "taken" ? "success" : "warning"}
-              className="history-dose-card"
+              className="history-dose-card med-card-colored"
+              style={{
+                background: item.color.bg,
+                borderColor: item.color.dot,
+                "--med-accent": item.color.dot,
+              "--med-bg": item.color.bg,
+              } as React.CSSProperties}
             >
               <div className="history-time">
                 <strong>{item.scheduledTime}</strong>
@@ -66,6 +71,13 @@ export default function PatientHistory() {
                 <h2>
                   {item.medicationName} {item.dosage}
                 </h2>
+                <span
+                  className="med-color-name"
+                  style={{ "--med-ink": item.color.ink } as React.CSSProperties}
+                >
+                  <span className="med-color-dot" style={{ background: item.color.dot }} aria-hidden="true" />
+                  {item.color.name}
+                </span>
                 <StatusBadge
                   status={item.status === "taken" ? "success" : "warning"}
                 >

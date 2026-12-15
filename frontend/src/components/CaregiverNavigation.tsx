@@ -15,18 +15,20 @@ const items = [
 export default function CaregiverNavigation() {
   return (
     <nav
-      className="bottom-nav caregiver-nav"
+      className="dock dock-md caregiver-nav border-t border-base-300 bg-base-100"
       aria-label="Navegação do cuidador"
     >
       {items.map(({ to, label, icon: Icon }) => (
         <NavLink
           to={to}
-          className={({ isActive }) => (isActive ? "active" : "")}
+          className={({ isActive }) =>
+            `[&_svg]:size-5 ${isActive ? "dock-active" : ""}`
+          }
           key={label}
           aria-label={label}
         >
           <Icon aria-hidden="true" />
-          <span>{label}</span>
+          <span className="dock-label">{label}</span>
         </NavLink>
       ))}
     </nav>
