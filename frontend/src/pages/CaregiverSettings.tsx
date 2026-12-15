@@ -21,6 +21,15 @@ export default function CaregiverSettings() {
 
   const toggle = async (key: keyof NotificationPreferences) => {
     if (!preferences || saving) return
+    if (key === "web_push_enabled" && !preferences.web_push_enabled) {
+      if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+        setPreferences({ ...preferences, web_push_enabled: false })
+        return
+      }
+      const permission = await Notification.requestPermission()
+      if (permission !== "granted") return
+      await navigator.serviceWorker.register("/sw.js")
+    }
     const next = { ...preferences, [key]: !preferences[key] }
     setPreferences(next)
     setSaving(true)

@@ -1,0 +1,10 @@
+{
+  "name": "DOSA — cuidado compartilhado",
+  "short_name": "DOSA",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f7ff",
+  "theme_color": "#006b54",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
