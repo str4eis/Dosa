@@ -126,7 +126,7 @@ export default function LoginPage() {
                     />
                   </span>
                 </label>
-                <p className="text-sm text-base-content/60">
+                <p className="text-sm text-base-content/75">
                   O código e o PIN são entregues pelo cuidador no cadastro do paciente.
                 </p>
               </>
@@ -184,7 +184,7 @@ export default function LoginPage() {
                 setEmail("cuidador@dosa.com")
                 setPassword("senha123")
               }
-            }} ariaLabel="Preencher acesso de demonstração">
+            }} ariaLabel={role === "paciente" ? "Preencher acesso demo" : "Preencher credenciais demo"}>
               {role === "paciente" ? "Preencher acesso demo" : "Preencher credenciais demo"}
             </Button>
           </form>

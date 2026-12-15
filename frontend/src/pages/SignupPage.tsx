@@ -115,7 +115,7 @@ export default function SignupPage() {
           <p className="mt-2 text-sm text-base-content/70">Seu espaço está pronto para receber sua primeira rotina.</p>
           <Button type="button" onClick={() => navigate("/cuidador/dashboard")} ariaLabel="Abrir meu espaço">Abrir meu espaço <ArrowRight /></Button>
         </div>}
-        {step < 4 && <p className="auth-login">Já tem uma conta? <button type="button" aria-label="Ir para a tela de login" onClick={() => navigate("/login")}>Entrar agora</button></p>}
+        {step < 4 && <p className="auth-login">Já tem uma conta? <button type="button" onClick={() => navigate("/login")}>Entrar agora</button></p>}
       </main>
     </div>
   )

@@ -100,7 +100,7 @@ export function StatusBadge({
   }[status]
   const textClass = {
     success: "text-success",
-    warning: "text-warning",
+    warning: "text-base-content",
     danger: "text-error",
     info: "text-info",
   }[status]

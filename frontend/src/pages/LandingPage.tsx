@@ -30,7 +30,7 @@ export default function LandingPage() {
             <Button to="/login" variant="ghost" ariaLabel="Entrar na DOSA">
               Entrar
             </Button>
-            <Button to="/cadastro" ariaLabel="Começar gratuitamente">
+            <Button to="/cadastro" ariaLabel="Criar conta">
               Criar conta
             </Button>
           </div>
@@ -60,7 +60,7 @@ export default function LandingPage() {
                 <Button
                   to="/cadastro"
                   variant="secondary"
-                  ariaLabel="Ver demonstração de um minuto"
+                  ariaLabel="Ver demonstração de 1 min"
                 >
                   Ver demonstração de 1 min
                 </Button>
@@ -91,7 +91,7 @@ export default function LandingPage() {
                 <div className="pill-visual">
                   <span>50</span>
                 </div>
-                <h3>Losartana Potássica</h3>
+                <h2>Losartana Potássica</h2>
                 <strong>50 mg • 1 comprimido</strong>
                 <p>Tomar logo após o café da manhã com água.</p>
               </div>
