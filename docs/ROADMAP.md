@@ -11,7 +11,7 @@ Plano de 15/12/2026. A referência visual e funcional é o painel React aprovado
 
 ## Checkpoint de implementação
 
-Até o commit atual, a branch já contém perfis de saúde de pessoa e animal, cadastro guiado em três etapas, convites por e-mail, permissões de perfil, tratamentos com múltiplos horários, ocorrências datadas, histórico em grade, registros de bem-estar, versionamento de alterações, painel profissional, QR Code de acesso dependente, preferências de notificação e base PWA. Os itens restantes continuam listados nas fases abaixo e ainda não são considerados concluídos.
+Até o commit atual, a branch já contém perfis de saúde de pessoa e animal, cadastro guiado em três etapas, convites por e-mail, permissões de perfil e por tratamento, tratamentos com múltiplos horários, ocorrências datadas, histórico em grade, registros de bem-estar, relatório consolidado, versionamento de alterações, painel profissional, QR Code com login restrito ao perfil dependente, preferências de notificação e base PWA. Os itens restantes continuam listados nas fases abaixo e ainda não são considerados concluídos.
 
 | Versão | Fases | Entrega |
 | --- | --- | --- |
