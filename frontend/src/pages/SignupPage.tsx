@@ -103,7 +103,7 @@ export default function SignupPage() {
               <p className="rounded-box bg-base-200 p-3 text-sm text-base-content/70">Você poderá adicionar familiares, dependentes, animais e tratamentos depois, pela área de Cuidados.</p>
             </>}
             {error && <p role="alert" className="alert alert-error text-sm">{error}</p>}
-            <div className="mt-2 flex gap-2">
+            <div className="signup-actions mt-2">
               {step > 1 && <Button type="button" variant="secondary" onClick={() => setStep((current) => current - 1)} ariaLabel="Voltar uma etapa"><ArrowLeft /> Voltar</Button>}
               <Button type="submit" disabled={!canContinue || loading} ariaLabel={step === 3 ? "Criar conta" : "Continuar"}>{loading ? "Criando conta..." : step === 3 ? "Criar conta" : "Continuar"} <ArrowRight /></Button>
             </div>

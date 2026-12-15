@@ -208,6 +208,8 @@ footer { padding: 54px 0; color: var(--white); background: var(--ink); }
 .selected-login-profile > div { display: grid; }
 .selected-login-profile span { color: var(--muted); font-size: 13px; }
 .login-card .btn { width: 100%; min-height: 58px; font-size: 18px; text-transform: uppercase; }
+.signup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.signup-actions .btn { width: auto; min-width: 0; flex: 1 1 220px; }
 
 /* Caregiver */
 .caregiver-page { min-height: 100dvh; padding-bottom: 90px; }
