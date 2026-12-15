@@ -172,6 +172,22 @@ class DosaApiTest extends TestCase
         $this->assertDatabaseHas('treatments', ['id' => $treatment->id, 'name' => 'Pressão arterial', 'status' => 'paused']);
     }
 
+    public function test_owner_can_grant_and_revoke_permissions_for_one_treatment(): void
+    {
+        $owner = User::factory()->create();
+        $relative = User::factory()->create(['email' => 'permission@example.test']);
+        $profile = $owner->healthProfiles()->create(['type' => 'person', 'name' => 'Paciente']);
+        $treatment = $profile->treatments()->create(['created_by' => $owner->id, 'name' => 'Rotina']);
+        Sanctum::actingAs($owner);
+        $permission = $this->postJson('/api/treatments/'.$treatment->id.'/permissions', [
+            'email' => $relative->email, 'can_read' => true, 'can_administer' => true, 'can_write' => false,
+        ])->assertCreated()->assertJsonPath('can_administer', true)->json('id');
+        $this->patchJson('/api/treatment-permissions/'.$permission, ['can_write' => true])
+            ->assertOk()->assertJsonPath('can_write', true);
+        $this->deleteJson('/api/treatment-permissions/'.$permission)->assertNoContent();
+        $this->assertDatabaseMissing('treatment_permissions', ['id' => $permission]);
+    }
+
 
     public function test_patient_access_login_is_scoped_and_read_only(): void
     {

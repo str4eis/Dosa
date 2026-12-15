@@ -9,6 +9,7 @@ use App\Http\Controllers\TreatmentController;
 use App\Http\Controllers\DoseOccurrenceController;
 use App\Http\Controllers\WellbeingController;
 use App\Http\Controllers\NotificationPreferenceController;
+use App\Http\Controllers\TreatmentPermissionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('relationships/{careRelationship}', [CareRelationshipController::class, 'update']);
     Route::delete('relationships/{careRelationship}', [CareRelationshipController::class, 'destroy']);
     Route::apiResource('treatments', TreatmentController::class)->except(['destroy']);
+    Route::post('treatments/{treatment}/permissions', [TreatmentPermissionController::class, 'store']);
+    Route::patch('treatment-permissions/{treatmentPermission}', [TreatmentPermissionController::class, 'update']);
+    Route::delete('treatment-permissions/{treatmentPermission}', [TreatmentPermissionController::class, 'destroy']);
     Route::get('dose-occurrences', [DoseOccurrenceController::class, 'index']);
     Route::patch('dose-occurrences/{doseOccurrence}/record', [DoseOccurrenceController::class, 'record']);
     Route::get('wellbeing', [WellbeingController::class, 'index']);

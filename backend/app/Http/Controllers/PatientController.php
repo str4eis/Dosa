@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Patient;
+use App\Models\HealthProfile;
 use App\Support\PatientAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
@@ -33,6 +34,10 @@ class PatientController extends Controller
         ]);
 
         $patient = $request->user()->patients()->create($data);
+        HealthProfile::create([
+            'owner_user_id' => $request->user()->id, 'type' => 'person', 'name' => $patient->name,
+            'age' => $patient->age, 'is_dependent' => true,
+        ]);
         $access = $this->issueAccess($patient);
 
         return response()->json([...$patient->fresh()->toArray(), 'access' => $access], 201);
