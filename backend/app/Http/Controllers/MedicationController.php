@@ -16,9 +16,14 @@ class MedicationController extends Controller
     private function ownedMedications(Request $request): Builder
     {
         $patientId = PatientAccess::patientId($request);
+        $profileId = PatientAccess::profileId($request);
 
         if ($patientId !== null) {
             return Medication::query()->where('patient_id', $patientId);
+        }
+
+        if ($profileId !== null) {
+            return Medication::query()->whereHas('treatment', fn (Builder $treatment) => $treatment->where('health_profile_id', $profileId));
         }
 
         return Medication::query()->where(function (Builder $query) use ($request) {
@@ -32,12 +37,21 @@ class MedicationController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        return response()->json($this->ownedMedications($request)->get());
+        $profileId = PatientAccess::profileId($request);
+        $medications = $this->ownedMedications($request)->with('treatment')->get();
+        if ($profileId !== null) {
+            return response()->json($medications->map(function (Medication $medication) use ($profileId) {
+                $data = $medication->toArray();
+                $data['patient_id'] = $medication->patient_id ?? $profileId;
+                return $data;
+            }));
+        }
+        return response()->json($medications);
     }
 
     public function store(Request $request): JsonResponse
     {
-        abort_if(PatientAccess::patientId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
+        abort_if(PatientAccess::patientId($request) !== null || PatientAccess::profileId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
 
         $data = $request->validate([
             'patient_id' => ['nullable', 'integer', 'required_without:treatment_id'],
@@ -69,7 +83,7 @@ class MedicationController extends Controller
 
     public function update(Request $request, string $medication): JsonResponse
     {
-        abort_if(PatientAccess::patientId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
+        abort_if(PatientAccess::patientId($request) !== null || PatientAccess::profileId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
         $medication = $this->ownedMedications($request)->findOrFail($medication);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],

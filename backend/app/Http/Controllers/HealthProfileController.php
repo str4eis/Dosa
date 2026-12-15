@@ -11,6 +11,9 @@ class HealthProfileController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        if ($profileId = \App\Support\PatientAccess::profileId($request)) {
+            return response()->json(HealthProfile::whereKey($profileId)->get());
+        }
         $owned = $request->user()->healthProfiles()->with('treatments')->get();
         $shared = HealthProfile::query()
             ->whereHas('relationships', fn ($query) => $query
@@ -83,7 +86,8 @@ class HealthProfileController extends Controller
 
     private function canRead(Request $request, HealthProfile $profile): bool
     {
-        return $profile->owner_user_id === $request->user()->id
+        return \App\Support\PatientAccess::profileId($request) === $profile->id
+            || $profile->owner_user_id === $request->user()->id
             || $profile->relationships()->where('user_id', $request->user()->id)
                 ->where('status', 'active')->where('can_read_profile', true)->exists();
     }

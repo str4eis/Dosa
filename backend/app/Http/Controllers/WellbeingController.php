@@ -53,7 +53,8 @@ class WellbeingController extends Controller
 
     private function canRead(Request $request, HealthProfile $profile): bool
     {
-        return $profile->owner_user_id === $request->user()->id
+        return \App\Support\PatientAccess::profileId($request) === $profile->id
+            || $profile->owner_user_id === $request->user()->id
             || $profile->relationships()->where('user_id', $request->user()->id)
                 ->where('status', 'active')->where('can_read_wellbeing', true)->exists();
     }

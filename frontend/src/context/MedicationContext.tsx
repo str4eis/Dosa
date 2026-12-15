@@ -68,7 +68,7 @@ type PatientData = Omit<ApiPatient, "age" | "access_code"> & { age: number | nul
 
 interface ApiMedication {
   id: number
-  patient_id: number
+  patient_id: number | null
   name: string
   dosage: string
   schedule_time: string
@@ -134,7 +134,7 @@ function writeStorage(key: string, value: string | null) {
 
 export function mapMedication(item: ApiMedication): Medication {
   if (
-    typeof item.id !== "number" || typeof item.patient_id !== "number" ||
+    typeof item.id !== "number" || (typeof item.patient_id !== "number" && item.patient_id !== null) ||
     typeof item.name !== "string" || typeof item.dosage !== "string" ||
     typeof item.schedule_time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.schedule_time) ||
     !(item.instructions === null || typeof item.instructions === "string") ||
@@ -144,7 +144,7 @@ export function mapMedication(item: ApiMedication): Medication {
   const hour = Number(item.schedule_time.slice(0, 2))
   return {
     id: item.id,
-    patientId: item.patient_id,
+    patientId: item.patient_id ?? -1,
     name: item.name,
     dosage: item.dosage,
     time: item.schedule_time,
@@ -228,7 +228,7 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
       try {
         const auth = await api<AuthMe>("/user")
         const authenticatedUser = auth.user
-        if (auth.patient) {
+        if (auth.patient || auth.profile) {
           setUserRoleState("paciente")
           writeStorage("dosa-user-role", "paciente")
         } else {
@@ -242,14 +242,15 @@ export function MedicationProvider({ children }: { children: React.ReactNode }) 
         if (!Array.isArray(patientData) || !Array.isArray(medicationData)) {
           throw new Error("Dados inválidos recebidos da API.")
         }
-        const mappedPatients = patientData.map(mapPatient)
+        const profilePatient = auth.profile ? [{ id: auth.profile.id, name: auth.profile.name, age: auth.profile.age ?? null, access_code: null }] : []
+        const mappedPatients = (auth.profile ? profilePatient : patientData).map(mapPatient)
         const mapped = medicationData.map(mapMedication)
         if (cancelled || getToken() !== token) return
         setUser(authenticatedUser)
         setRawPatients(mappedPatients)
         setMedications(mapped)
         setActivePatientId((current) => {
-          if (auth.patient) {
+          if (auth.patient || auth.profile) {
             return mappedPatients.some((patient) => patient.id === current)
               ? current
               : mappedPatients[0]?.id ?? null

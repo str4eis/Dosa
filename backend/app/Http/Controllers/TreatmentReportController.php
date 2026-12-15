@@ -44,7 +44,8 @@ class TreatmentReportController extends Controller
 
     private function canRead(Request $request, Treatment $treatment): bool
     {
-        return $treatment->profile->owner_user_id === $request->user()->id
+        return \App\Support\PatientAccess::profileId($request) === $treatment->profile->id
+            || $treatment->profile->owner_user_id === $request->user()->id
             || $treatment->permissions()->where('user_id', $request->user()->id)->where('can_read', true)->exists()
             || $treatment->profile->relationships()->where('user_id', $request->user()->id)
                 ->where('status', 'active')->where('can_read_profile', true)->exists();

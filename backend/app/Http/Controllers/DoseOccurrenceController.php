@@ -19,6 +19,7 @@ class DoseOccurrenceController extends Controller
         $end = CarbonImmutable::parse($request->query('to', $date->toDateString()))->endOfDay();
         abort_if($date->diffInDays($end) > 31, 422, 'O período máximo é de 31 dias.');
         $patientId = PatientAccess::patientId($request);
+        $profileId = PatientAccess::profileId($request);
         $medications = Medication::query()
             ->where(function (Builder $query) use ($request) {
                 $query->whereHas('patient', fn (Builder $patient) => $patient->where('user_id', $request->user()->id))
@@ -28,6 +29,7 @@ class DoseOccurrenceController extends Controller
                             ->where('user_id', $request->user()->id)->where('status', 'active')->where('can_read_profile', true)));
             })
             ->when($patientId !== null, fn (Builder $query) => $query->where('patient_id', $patientId))
+            ->when($profileId !== null, fn (Builder $query) => $query->whereHas('treatment', fn (Builder $treatment) => $treatment->where('health_profile_id', $profileId)))
             ->with('treatment.profile:id,name,type')->get();
 
         for ($day = $date; $day->lte($end); $day = $day->addDay()) {

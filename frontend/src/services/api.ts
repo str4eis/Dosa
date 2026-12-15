@@ -14,15 +14,25 @@ export interface AuthPatient {
   age?: number | null
 }
 
+export interface AuthProfile {
+  id: number
+  name: string
+  age?: number | null
+  type: "person" | "animal"
+  species?: string | null
+}
+
 export interface AuthResponse {
   token: string
   user: AuthUser
   patient?: AuthPatient | null
+  profile?: AuthProfile | null
 }
 
 export interface AuthMe {
   user: AuthUser
   patient: AuthPatient | null
+  profile?: AuthProfile | null
 }
 
 export class ApiError extends Error {

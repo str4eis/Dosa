@@ -14,6 +14,11 @@ class PatientController extends Controller
     public function index(Request $request): JsonResponse
     {
         $patientId = PatientAccess::patientId($request);
+        $profile = PatientAccess::profile($request);
+
+        if ($profile) {
+            return response()->json([['id' => $profile->id, 'name' => $profile->name, 'age' => $profile->age, 'access_code' => $profile->access_code]]);
+        }
 
         return response()->json(
             $patientId
@@ -24,7 +29,7 @@ class PatientController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        abort_if(PatientAccess::patientId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
+        abort_if(PatientAccess::patientId($request) !== null || PatientAccess::profileId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -45,7 +50,7 @@ class PatientController extends Controller
 
     public function generateAccess(Request $request, string $patient): JsonResponse
     {
-        abort_if(PatientAccess::patientId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
+        abort_if(PatientAccess::patientId($request) !== null || PatientAccess::profileId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
 
         $patient = $request->user()->patients()->findOrFail($patient);
 
@@ -55,6 +60,11 @@ class PatientController extends Controller
     public function show(Request $request, string $patient): JsonResponse
     {
         $patientId = PatientAccess::patientId($request);
+        $profile = PatientAccess::profile($request);
+        if ($profile) {
+            abort_unless((int) $patient === $profile->id, 404);
+            return response()->json(['id' => $profile->id, 'name' => $profile->name, 'age' => $profile->age, 'access_code' => $profile->access_code]);
+        }
         abort_if($patientId !== null && $patientId !== (int) $patient, 404);
 
         return response()->json($request->user()->patients()->findOrFail($patient));
@@ -62,7 +72,7 @@ class PatientController extends Controller
 
     public function update(Request $request, string $patient): JsonResponse
     {
-        abort_if(PatientAccess::patientId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
+        abort_if(PatientAccess::patientId($request) !== null || PatientAccess::profileId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
         $patient = $request->user()->patients()->findOrFail($patient);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
@@ -77,7 +87,7 @@ class PatientController extends Controller
 
     public function destroy(Request $request, string $patient): JsonResponse
     {
-        abort_if(PatientAccess::patientId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
+        abort_if(PatientAccess::patientId($request) !== null || PatientAccess::profileId($request) !== null, 403, 'O acesso do paciente é somente leitura.');
         $request->user()->patients()->findOrFail($patient)->delete();
 
         return response()->json(null, 204);

@@ -204,6 +204,25 @@ class DosaApiTest extends TestCase
             ->assertJsonPath('wellbeing.0.mood', 4);
     }
 
+    public function test_dependent_health_profile_qr_credentials_open_only_that_profile(): void
+    {
+        $owner = User::factory()->create();
+        $profile = $owner->healthProfiles()->create(['type' => 'person', 'name' => 'Dependente', 'is_dependent' => true]);
+        $treatment = $profile->treatments()->create(['created_by' => $owner->id, 'name' => 'Rotina']);
+        $medication = $treatment->medications()->create(['name' => 'Remédio', 'dosage' => '1mg', 'schedule_time' => '08:00']);
+        Sanctum::actingAs($owner);
+        $access = $this->postJson('/api/health-profiles/'.$profile->id.'/access')->assertOk()->json();
+
+        $login = $this->postJson('/api/patient/login', ['code' => $access['code'], 'pin' => $access['pin']])
+            ->assertOk()->assertJsonPath('profile.id', $profile->id);
+        $this->app['auth']->forgetGuards();
+        $headers = ['Authorization' => 'Bearer '.$login->json('token')];
+        $this->getJson('/api/patients', $headers)->assertOk()->assertJsonPath('0.id', $profile->id);
+        $this->getJson('/api/medications', $headers)->assertOk()->assertJsonPath('0.id', $medication->id);
+        $this->getJson('/api/health-profiles', $headers)->assertOk()->assertJsonPath('0.id', $profile->id);
+        $this->getJson('/api/treatments', $headers)->assertOk()->assertJsonPath('0.id', $treatment->id);
+    }
+
 
     public function test_patient_access_login_is_scoped_and_read_only(): void
     {
