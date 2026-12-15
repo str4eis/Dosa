@@ -47,4 +47,9 @@ class PatientAccess
         $id = self::profileId($request);
         return $id ? HealthProfile::find($id) : null;
     }
+
+    public static function isRestrictedProfile(Request $request): bool
+    {
+        return self::profileId($request) !== null;
+    }
 }

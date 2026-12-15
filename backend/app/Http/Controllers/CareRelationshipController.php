@@ -17,7 +17,7 @@ class CareRelationshipController extends Controller
 
     public function store(Request $request, HealthProfile $healthProfile): JsonResponse
     {
-        abort_unless($healthProfile->owner_user_id === $request->user()->id, 403);
+        abort_unless(! \App\Support\PatientAccess::isRestrictedProfile($request) && $healthProfile->owner_user_id === $request->user()->id, 403);
         $data = $request->validate([
             'email' => ['required', 'email', 'exists:users,email'],
             'role' => ['sometimes', 'in:companion,caregiver,professional,tutor'],
@@ -57,7 +57,7 @@ class CareRelationshipController extends Controller
 
     public function update(Request $request, CareRelationship $careRelationship): JsonResponse
     {
-        abort_unless($careRelationship->profile->owner_user_id === $request->user()->id, 403);
+        abort_unless(! \App\Support\PatientAccess::isRestrictedProfile($request) && $careRelationship->profile->owner_user_id === $request->user()->id, 403);
         $data = $request->validate([
             'role' => ['sometimes', 'in:companion,caregiver,professional,tutor'],
             'can_read_profile' => ['sometimes', 'boolean'],
@@ -74,7 +74,7 @@ class CareRelationshipController extends Controller
     public function destroy(Request $request, CareRelationship $careRelationship): JsonResponse
     {
         abort_unless(
-            $careRelationship->profile->owner_user_id === $request->user()->id
+            (! \App\Support\PatientAccess::isRestrictedProfile($request) && $careRelationship->profile->owner_user_id === $request->user()->id)
                 || $careRelationship->user_id === $request->user()->id,
             403,
         );

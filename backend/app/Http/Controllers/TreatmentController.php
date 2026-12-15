@@ -93,7 +93,7 @@ class TreatmentController extends Controller
 
     private function canWriteProfile(Request $request, HealthProfile $profile): bool
     {
-        return $profile->owner_user_id === $request->user()->id
+        return ! \App\Support\PatientAccess::isRestrictedProfile($request) && $profile->owner_user_id === $request->user()->id
             || $profile->relationships()->where('user_id', $request->user()->id)
                 ->where('status', 'active')->where('can_manage_treatments', true)->exists();
     }

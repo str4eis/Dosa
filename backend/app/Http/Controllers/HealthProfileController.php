@@ -28,6 +28,7 @@ class HealthProfileController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        abort_if(\App\Support\PatientAccess::isRestrictedProfile($request), 403, 'O acesso do perfil é somente leitura.');
         $data = $request->validate([
             'type' => ['required', 'in:person,animal'],
             'name' => ['required', 'string', 'max:255'],
@@ -54,7 +55,7 @@ class HealthProfileController extends Controller
 
     public function update(Request $request, HealthProfile $healthProfile): JsonResponse
     {
-        abort_unless($healthProfile->owner_user_id === $request->user()->id, 403);
+        abort_unless(! \App\Support\PatientAccess::isRestrictedProfile($request) && $healthProfile->owner_user_id === $request->user()->id, 403);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'birth_date' => ['sometimes', 'nullable', 'date'],
@@ -70,7 +71,7 @@ class HealthProfileController extends Controller
 
     public function destroy(Request $request, HealthProfile $healthProfile): JsonResponse
     {
-        abort_unless($healthProfile->owner_user_id === $request->user()->id, 403);
+        abort_unless(! \App\Support\PatientAccess::isRestrictedProfile($request) && $healthProfile->owner_user_id === $request->user()->id, 403);
         $healthProfile->delete();
 
         return response()->json(null, 204);

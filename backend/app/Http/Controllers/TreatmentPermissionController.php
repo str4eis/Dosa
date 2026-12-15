@@ -53,6 +53,6 @@ class TreatmentPermissionController extends Controller
 
     private function authorizeOwner(Request $request, Treatment $treatment): void
     {
-        abort_unless($treatment->profile->owner_user_id === $request->user()->id, 403);
+        abort_unless(! \App\Support\PatientAccess::isRestrictedProfile($request) && $treatment->profile->owner_user_id === $request->user()->id, 403);
     }
 }

@@ -104,7 +104,7 @@ class MedicationController extends Controller
 
     private function canWriteTreatment(Request $request, Treatment $treatment): bool
     {
-        return $treatment->profile->owner_user_id === $request->user()->id
+        return ! PatientAccess::isRestrictedProfile($request) && $treatment->profile->owner_user_id === $request->user()->id
             || $treatment->permissions()->where('user_id', $request->user()->id)
                 ->where('can_write', true)->exists()
             || $treatment->profile->relationships()->where('user_id', $request->user()->id)

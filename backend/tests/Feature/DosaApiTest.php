@@ -221,6 +221,8 @@ class DosaApiTest extends TestCase
         $this->getJson('/api/medications', $headers)->assertOk()->assertJsonPath('0.id', $medication->id);
         $this->getJson('/api/health-profiles', $headers)->assertOk()->assertJsonPath('0.id', $profile->id);
         $this->getJson('/api/treatments', $headers)->assertOk()->assertJsonPath('0.id', $treatment->id);
+        $this->patchJson('/api/treatments/'.$treatment->id, ['name' => 'Alteração indevida'], $headers)->assertForbidden();
+        $this->patchJson('/api/health-profiles/'.$profile->id, ['name' => 'Outro nome'], $headers)->assertForbidden();
     }
 
 
