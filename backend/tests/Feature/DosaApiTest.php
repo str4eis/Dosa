@@ -188,6 +188,22 @@ class DosaApiTest extends TestCase
         $this->assertDatabaseMissing('treatment_permissions', ['id' => $permission]);
     }
 
+    public function test_treatment_report_combines_adherence_occurrences_wellbeing_and_versions(): void
+    {
+        $owner = User::factory()->create();
+        $profile = $owner->healthProfiles()->create(['type' => 'person', 'name' => 'Paciente']);
+        $treatment = $profile->treatments()->create(['created_by' => $owner->id, 'name' => 'Rotina']);
+        $medication = $treatment->medications()->create(['name' => 'Remédio', 'dosage' => '1 comprimido', 'schedule_time' => '08:00']);
+        $occurrence = $medication->occurrences()->create(['treatment_id' => $treatment->id, 'scheduled_for' => '2026-12-15 08:00:00', 'status' => 'taken', 'taken_at' => '2026-12-15 08:05:00', 'recorded_at' => '2026-12-15 08:05:00', 'recorded_by' => $owner->id]);
+        $profile->wellbeingRecords()->create(['recorded_by' => $owner->id, 'recorded_for' => '2026-12-15', 'mood' => 4]);
+        Sanctum::actingAs($owner);
+
+        $this->getJson('/api/treatments/'.$treatment->id.'/report?from=2026-12-15&to=2026-12-15')
+            ->assertOk()->assertJsonPath('summary.scheduled', 1)->assertJsonPath('summary.taken', 1)
+            ->assertJsonPath('summary.adherence', 100)->assertJsonPath('occurrences.0.id', $occurrence->id)
+            ->assertJsonPath('wellbeing.0.mood', 4);
+    }
+
 
     public function test_patient_access_login_is_scoped_and_read_only(): void
     {
