@@ -108,7 +108,7 @@ class HealthProfileController extends Controller
         return [
             'code' => $code,
             'pin' => $pin,
-            'access_uri' => url('/acesso/'.$code),
+            'access_uri' => url('/login?code='.rawurlencode($code).'&pin='.rawurlencode($pin)),
         ];
     }
 }
