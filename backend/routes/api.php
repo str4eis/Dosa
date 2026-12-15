@@ -3,6 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MedicationController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\CareRelationshipController;
+use App\Http\Controllers\HealthProfileController;
+use App\Http\Controllers\TreatmentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +16,14 @@ Route::post('patient/login', [AuthController::class, 'patientLogin'])->middlewar
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('user', [AuthController::class, 'me']);
     Route::post('logout', [AuthController::class, 'logout']);
+    Route::apiResource('health-profiles', HealthProfileController::class)->parameters(['health-profiles' => 'healthProfile']);
+    Route::post('health-profiles/{healthProfile}/access', [HealthProfileController::class, 'access']);
+    Route::get('relationships', [CareRelationshipController::class, 'index']);
+    Route::post('health-profiles/{healthProfile}/relationships', [CareRelationshipController::class, 'store']);
+    Route::patch('relationships/{careRelationship}/accept', [CareRelationshipController::class, 'accept']);
+    Route::patch('relationships/{careRelationship}', [CareRelationshipController::class, 'update']);
+    Route::delete('relationships/{careRelationship}', [CareRelationshipController::class, 'destroy']);
+    Route::apiResource('treatments', TreatmentController::class)->except(['destroy']);
     Route::post('patients/{patient}/access', [PatientController::class, 'generateAccess']);
     Route::apiResource('patients', PatientController::class);
     Route::apiResource('medications', MedicationController::class);

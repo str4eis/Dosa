@@ -25,6 +25,18 @@ class User extends Authenticatable
         return $this->hasMany(Patient::class);
     }
 
+    /** @return HasMany<HealthProfile, $this> */
+    public function healthProfiles(): HasMany
+    {
+        return $this->hasMany(HealthProfile::class, 'owner_user_id');
+    }
+
+    /** @return HasMany<CareRelationship, $this> */
+    public function careRelationships(): HasMany
+    {
+        return $this->hasMany(CareRelationship::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

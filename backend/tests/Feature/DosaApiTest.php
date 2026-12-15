@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\HealthProfile;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,6 +44,52 @@ class DosaApiTest extends TestCase
             'email' => 'caregiver@example.test',
             'password' => 'short',
         ])->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
+    }
+
+    public function test_account_can_create_a_dependent_profile_with_a_nine_character_access_code(): void
+    {
+        $owner = User::factory()->create();
+        Sanctum::actingAs($owner);
+
+        $response = $this->postJson('/api/health-profiles', [
+            'type' => 'person', 'name' => 'Maria', 'age' => 79, 'is_dependent' => true,
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('health_profiles', [
+            'owner_user_id' => $owner->id, 'name' => 'Maria', 'is_dependent' => true,
+        ]);
+        $this->assertMatchesRegularExpression('/^[A-Z2-9]{9}$/', $response->json('access.code'));
+        $this->assertSame(6, strlen($response->json('access.pin')));
+        $this->assertStringContainsString('/acesso/', $response->json('access.access_uri'));
+    }
+
+    public function test_relationship_invitation_can_be_accepted_and_controls_treatment_write_access(): void
+    {
+        $owner = User::factory()->create(['email' => 'owner@example.test']);
+        $relative = User::factory()->create(['email' => 'relative@example.test']);
+        $profile = $owner->healthProfiles()->create(['type' => 'animal', 'name' => 'Thor', 'species' => 'cachorro']);
+
+        Sanctum::actingAs($owner);
+        $relationship = $this->postJson("/api/health-profiles/{$profile->id}/relationships", [
+            'email' => $relative->email, 'role' => 'caregiver', 'can_read_profile' => true,
+            'can_administer_doses' => true, 'can_manage_treatments' => false,
+        ])->assertCreated()->json('id');
+
+        Sanctum::actingAs($relative);
+        $this->patchJson("/api/relationships/{$relationship}/accept")
+            ->assertOk()->assertJsonPath('profile.name', 'Thor');
+        $this->getJson('/api/health-profiles')->assertOk()->assertJsonFragment(['name' => 'Thor']);
+
+        $this->postJson('/api/treatments', [
+            'health_profile_id' => $profile->id, 'name' => 'Rotina do Thor',
+        ])->assertForbidden();
+
+        Sanctum::actingAs($owner);
+        $treatment = $this->postJson('/api/treatments', [
+            'health_profile_id' => $profile->id, 'name' => 'Rotina do Thor', 'purpose' => 'Recuperação',
+        ])->assertCreated()->json('id');
+        $this->getJson("/api/treatments/{$treatment}")->assertOk()
+            ->assertJsonPath('profile.name', 'Thor');
     }
 
 

@@ -29,6 +29,8 @@ Aceite — Restaurar a versão aprovada e reproduzir os fluxos originais.
 
 ## Fase 1 — Identidade e perfis de saúde · Crítica
 
+Progresso inicial: a branch já contém `HealthProfile`, relacionamentos de cuidado, permissões de perfil, perfis de animais e perfis dependentes com acesso por código de nove caracteres. A migração de dados legados, o QR Code visual e a ativação de dispositivos continuam nesta fase.
+
 - [ ] Unificar a identidade em User e separar os dados de saúde em HealthProfile.
 - [ ] Permitir perfil pessoal inativo, perfis dependentes e estrutura para animais.
 - [ ] Definir propriedade, responsabilidade, autorização no servidor e auditoria de ações.
