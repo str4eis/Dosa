@@ -21,6 +21,7 @@ import PatientHistory from "./pages/PatientHistory"
 import PatientHome from "./pages/PatientHome"
 import PatientSettings from "./pages/PatientSettings"
 import SignupPage from "./pages/SignupPage"
+import ProfessionalDashboard from "./pages/ProfessionalDashboard"
 
 function ScreenStateSync() {
   const { pathname } = useLocation()
@@ -74,6 +75,7 @@ export default function App() {
           <Route path="/cuidador/pacientes" element={<ProtectedRoute><CaregiverPatients /></ProtectedRoute>} />
           <Route path="/cuidador/agenda" element={<ProtectedRoute><CaregiverAgenda /></ProtectedRoute>} />
           <Route path="/cuidador/ajustes" element={<ProtectedRoute><CaregiverSettings /></ProtectedRoute>} />
+          <Route path="/profissional" element={<ProtectedRoute><ProfessionalDashboard /></ProtectedRoute>} />
           <Route path="/paciente/home" element={<ProtectedRoute><PatientHome /></ProtectedRoute>} />
           <Route path="/paciente/historico" element={<ProtectedRoute><PatientHistory /></ProtectedRoute>} />
           <Route path="/paciente/ajustes" element={<ProtectedRoute><PatientSettings /></ProtectedRoute>} />

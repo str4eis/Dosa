@@ -6,6 +6,7 @@ use App\Models\HealthProfile;
 use App\Models\Treatment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TreatmentController extends Controller
 {
@@ -27,6 +28,12 @@ class TreatmentController extends Controller
         abort_unless($this->canWriteProfile($request, $profile), 403);
         unset($data['health_profile_id']);
         $treatment = $profile->treatments()->create([...$data, 'created_by' => $request->user()->id]);
+        $treatment->versions()->create([
+            'changed_by' => $request->user()->id,
+            'after_snapshot' => $this->snapshot($treatment),
+            'effective_from' => $treatment->start_date,
+            'reason' => 'Tratamento criado',
+        ]);
 
         return response()->json($treatment->load('profile:id,name,type'), 201);
     }
@@ -35,24 +42,36 @@ class TreatmentController extends Controller
     {
         abort_unless($this->canReadProfile($request, $treatment->profile), 404);
 
-        return response()->json($treatment->load(['profile:id,name,type', 'author:id,name', 'permissions.user:id,name,email']));
+        return response()->json($treatment->load(['profile:id,name,type', 'author:id,name', 'permissions.user:id,name,email', 'versions.author:id,name']));
     }
 
     public function update(Request $request, Treatment $treatment): JsonResponse
     {
         abort_unless($this->canWriteProfile($request, $treatment->profile), 403);
         $data = $this->validated($request, false);
+        $request->validate(['change_reason' => ['nullable', 'string', 'max:2000']]);
+        $reason = $request->input('change_reason');
         unset($data['health_profile_id']);
-        $treatment->update($data);
+        DB::transaction(function () use ($request, $treatment, $data, $reason) {
+            $before = $this->snapshot($treatment);
+            $treatment->update($data);
+            $treatment->versions()->create([
+                'changed_by' => $request->user()->id,
+                'before_snapshot' => $before,
+                'after_snapshot' => $this->snapshot($treatment->fresh()),
+                'effective_from' => $treatment->start_date,
+                'reason' => $reason,
+            ]);
+        });
 
-        return response()->json($treatment->fresh());
+        return response()->json($treatment->fresh()->load('versions.author:id,name'));
     }
 
     private function validated(Request $request, bool $profileRequired = true): array
     {
         return $request->validate([
             'health_profile_id' => [$profileRequired ? 'required' : 'sometimes', 'integer', 'exists:health_profiles,id'],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [$profileRequired ? 'required' : 'sometimes', 'string', 'max:255'],
             'purpose' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
@@ -73,5 +92,11 @@ class TreatmentController extends Controller
         return $profile->owner_user_id === $request->user()->id
             || $profile->relationships()->where('user_id', $request->user()->id)
                 ->where('status', 'active')->where('can_manage_treatments', true)->exists();
+    }
+
+    /** @return array<string, mixed> */
+    private function snapshot(Treatment $treatment): array
+    {
+        return $treatment->only(['id', 'name', 'purpose', 'start_date', 'end_date', 'status', 'notes']);
     }
 }

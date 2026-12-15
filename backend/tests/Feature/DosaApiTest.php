@@ -156,6 +156,22 @@ class DosaApiTest extends TestCase
             ->assertJsonPath('web_push_enabled', true);
     }
 
+    public function test_treatment_changes_keep_before_and_after_snapshots_with_author(): void
+    {
+        $owner = User::factory()->create();
+        $profile = $owner->healthProfiles()->create(['type' => 'person', 'name' => 'Paciente']);
+        $treatment = $profile->treatments()->create(['created_by' => $owner->id, 'name' => 'Pressão']);
+        Sanctum::actingAs($owner);
+
+        $this->patchJson('/api/treatments/'.$treatment->id, [
+            'name' => 'Pressão arterial', 'status' => 'paused', 'change_reason' => 'Revisão na consulta',
+        ])->assertOk()->assertJsonPath('versions.0.reason', 'Revisão na consulta');
+        $this->assertDatabaseHas('treatment_versions', [
+            'treatment_id' => $treatment->id, 'changed_by' => $owner->id, 'reason' => 'Revisão na consulta',
+        ]);
+        $this->assertDatabaseHas('treatments', ['id' => $treatment->id, 'name' => 'Pressão arterial', 'status' => 'paused']);
+    }
+
 
     public function test_patient_access_login_is_scoped_and_read_only(): void
     {

@@ -41,4 +41,10 @@ class Treatment extends Model
     {
         return $this->hasMany(Medication::class);
     }
+
+    /** @return HasMany<TreatmentVersion, $this> */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(TreatmentVersion::class);
+    }
 }
