@@ -61,7 +61,7 @@ class DosaApiTest extends TestCase
         ]);
         $this->assertMatchesRegularExpression('/^[A-Z2-9]{9}$/', $response->json('access.code'));
         $this->assertSame(6, strlen($response->json('access.pin')));
-        $this->assertStringContainsString('/acesso/', $response->json('access.access_uri'));
+        $this->assertStringContainsString('/login?code=', $response->json('access.access_uri'));
     }
 
     public function test_relationship_invitation_can_be_accepted_and_controls_treatment_write_access(): void

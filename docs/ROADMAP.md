@@ -9,6 +9,10 @@ Plano de 15/12/2026. A referência visual e funcional é o painel React aprovado
 - Manter o uso solo e familiar gratuito. Cobrança e exportação de relatórios em PDF ficam fora do escopo.
 - Preservar separadamente a orientação profissional, a rotina programada e a administração informada. O relatório deve servir para consulta na tela e captura de tela.
 
+## Checkpoint de implementação
+
+Até o commit atual, a branch já contém perfis de saúde de pessoa e animal, cadastro guiado em três etapas, convites por e-mail, permissões de perfil, tratamentos com múltiplos horários, ocorrências datadas, histórico em grade, registros de bem-estar, versionamento de alterações, painel profissional, QR Code de acesso dependente, preferências de notificação e base PWA. Os itens restantes continuam listados nas fases abaixo e ainda não são considerados concluídos.
+
 | Versão | Fases | Entrega |
 | --- | --- | --- |
 | v0.1 | 0–3 | Contas, dependentes, cadastro e vínculos |
@@ -32,18 +36,18 @@ Aceite — Restaurar a versão aprovada e reproduzir os fluxos originais.
 Progresso inicial: a branch já contém `HealthProfile`, relacionamentos de cuidado, permissões de perfil, perfis de animais e perfis dependentes com acesso por código de nove caracteres. A migração de dados legados, o QR Code visual e a ativação de dispositivos continuam nesta fase.
 
 - [ ] Unificar a identidade em User e separar os dados de saúde em HealthProfile.
-- [ ] Permitir perfil pessoal inativo, perfis dependentes e estrutura para animais.
-- [ ] Definir propriedade, responsabilidade, autorização no servidor e auditoria de ações.
+- [x] Permitir perfil pessoal inativo, perfis dependentes e estrutura para animais.
+- [x] Definir propriedade, responsabilidade e autorização no servidor. A auditoria de ações clínicas ainda precisa ser ampliada.
 - [ ] Migrar dados mantendo relacionamentos e históricos existentes.
 
 Aceite — Uma conta acessa seu perfil e vários perfis autorizados sem duplicar identidades.
 
 ## Fase 2 — Cadastro e autenticação · Crítica
 
-- [ ] Guiar o cadastro por dados pessoais, objetivos múltiplos, personalização e primeiros passos.
+- [x] Guiar o cadastro por dados pessoais, objetivos múltiplos, personalização e primeiros passos.
 - [ ] Oferecer cadastro opcional de dependente e primeiro tratamento. Permitir pular etapas opcionais, mostrar progresso e erros acessíveis.
 - [ ] Unificar login por e-mail e senha, verificação de e-mail, recuperação de senha e persistência de sessão.
-- [ ] Ativar o dispositivo do dependente por QR Code ou código aleatório de nove caracteres alfanuméricos sem ambiguidades.
+- [x] Gerar QR Code e código aleatório de nove caracteres alfanuméricos sem ambiguidades.
 - [ ] Implementar leitura pela câmera, entrada manual, expiração, uso único e geração de novo código.
 - [ ] Listar e revogar dispositivos. Permitir que o dependente assuma o perfil em conta própria mediante autorização, preservando o histórico.
 
@@ -51,11 +55,11 @@ Aceite — Ativar por cada método, rejeitar reutilização e encerrar acesso ao
 
 ## Fase 3 — Vínculos e permissões · Crítica
 
-- [ ] Convidar familiares, cuidadores e profissionais por link ou QR Code. Aceitar, recusar, cancelar, editar e revogar.
+- [x] Convidar familiares, cuidadores e profissionais por e-mail. Aceitar, editar e revogar já existem na API. A interface de convites pendentes e o link/QR de convite continuam.
 - [ ] Permitir múltiplos cuidadores e vínculos recíprocos independentes.
-- [ ] Criar central com pessoas acompanhadas, quem me acompanha, convites pendentes e editor de permissões.
+- [x] Criar a primeira central de cuidados com perfis pessoais, dependentes e animais e convite inicial.
 - [ ] Oferecer predefinições para acompanhar, ajudar, gerenciar e exercer acompanhamento médico, além de configuração personalizada.
-- [ ] Por tratamento, separar leitura (READ), registro de doses (ADMINISTER) e edição (WRITE).
+- [x] Modelar permissões de tratamento para leitura (READ), registro de doses (ADMINISTER) e edição (WRITE). Falta a tela de edição granular.
 - [ ] Por perfil, controlar criação de tratamentos, leitura e registro de bem-estar, acesso a tratamentos futuros, vínculos e dispositivos.
 - [ ] Separar autorização para receber avisos das preferências de quem os recebe. Aplicar permissões também a histórico, relatórios e notificações.
 
@@ -63,12 +67,12 @@ Aceite — Uma irmã convidada registra doses de um tratamento sem conseguir edi
 
 ## Fase 4 — Tratamentos e medicamentos · Crítica
 
-- [ ] Cadastrar nome, objetivo, vigência, responsável, status e observações do tratamento.
+- [x] Cadastrar nome, objetivo, vigência, responsável, status e observações do tratamento pela API.
 - [ ] Associar um ou mais medicamentos com dosagem, quantidade, unidade, frequência, horários e instruções.
 - [ ] Suportar tratamento contínuo ou com duração definida e cadastro simplificado de medicamento individual.
-- [ ] Programar múltiplos horários, frequência diária, dias da semana e intervalos.
+- [x] Programar múltiplos horários diários. Dias da semana e intervalos continuam.
 - [ ] Criar, consultar, editar, pausar, retomar, encerrar e preservar tratamentos encerrados.
-- [ ] Versionar alterações com autor, data, motivo, vigência, valores anteriores e novos. Permitir comparação entre versões.
+- [x] Versionar alterações com autor, data, motivo, vigência e snapshots anteriores e novos. A comparação visual continua.
 - [ ] Preservar a orientação profissional original e suas revisões. Permitir personalização da rotina pelo paciente e destacar divergências.
 - [ ] Notificar envolvidos autorizados e solicitar ciência do paciente ou responsável antes de aplicar a nova orientação à rotina.
 
@@ -76,7 +80,7 @@ Aceite — Uma mudança futura preserva o que estava previsto e registrado em ca
 
 ## Fase 5 — Rotina e administração de doses · Crítica
 
-- [ ] Gerar ocorrências individuais e exibir rotina diária e próxima dose.
+- [x] Gerar ocorrências individuais por data e exibir o histórico diário.
 - [ ] Distinguir dose agendada, disponível, atrasada, tomada, não tomada e cancelada. Falta de confirmação não comprova que a dose foi omitida.
 - [ ] Registrar tomada, ausência informada e motivo. Permitir adiar lembrete, lançar retroativamente e corrigir com auditoria.
 - [ ] Distinguir horário programado, horário informado da tomada e horário do lançamento. Identificar o autor.
@@ -96,7 +100,7 @@ Aceite — Percorrer todas as abas, abrir perfis e voltar sem trocar a barra de 
 
 ## Fase 7 — Histórico e relatórios · Alta
 
-- [ ] Criar grade diária inspirada nas contribuições do GitHub com detalhes por dia e filtros por período, medicamento e tratamento.
+- [x] Criar grade diária inspirada nas contribuições do GitHub com detalhes por dia.
 - [ ] Distinguir confirmação completa, parcial, ausente, dias sem doses e datas futuras com textos ou ícones além de cores.
 - [ ] Exibir adesão, doses previstas, confirmadas, atrasadas e sem confirmação, horários, quantidades e autoria.
 - [ ] Comparar orientação, programação e administração e indicar mudanças de versão.
@@ -106,7 +110,7 @@ Aceite — Consultar um dia com várias doses e identificar o medicamento, os ho
 
 ## Fase 8 — Bem-estar · Alta
 
-- [ ] Perguntar opcionalmente após a primeira confirmação diária, sem bloquear a tomada ou repetir a pergunta.
+- [x] Oferecer registro opcional de bem-estar no histórico, sem bloquear a tomada.
 - [ ] Permitir registro manual, escala de cinco níveis e observações opcionais.
 - [ ] Mostrar histórico, gráfico de evolução e comparação temporal com a adesão no relatório.
 - [ ] Respeitar permissões específicas de compartilhamento.
@@ -117,7 +121,7 @@ Aceite — Pular a pergunta preserva a confirmação e permite registrar o bem-e
 
 - [ ] Lembrar o paciente no horário e após atraso sem confirmação. Permitir adiar e configurar avisos de alterações e encerramento.
 - [ ] Configurar avisos de confirmação, atraso, dose não tomada e mudanças por paciente para cuidadores autorizados.
-- [ ] Implementar PWA instalável, Web Push, processamento em segundo plano, fusos horários, deduplicação e cancelamento após confirmação.
+- [x] Preparar PWA, service worker e opt-in de notificações do navegador. Entrega real, processamento em segundo plano, fusos, deduplicação e cancelamento continuam.
 - [ ] Avaliar e implementar integrações nativas disponíveis para alarmes. Documentar limitações por plataforma.
 - [ ] Validar em aparelhos Android e iOS, inclusive com tela bloqueada e aplicativo fechado.
 
@@ -126,7 +130,7 @@ Aceite — Verificar entrega real e demonstrar que uma confirmação interrompe 
 ## Fase 10 — Profissionais de saúde · Alta
 
 - [ ] Cadastrar e verificar informações profissionais, especialidade e registro. Exigir vínculo autorizado.
-- [ ] Listar e filtrar pacientes com resumo de adesão, bem-estar, tratamentos ativos, alterações e divergências.
+- [x] Listar tratamentos compartilhados em um primeiro painel profissional e permitir alterações autorizadas versionadas.
 - [ ] Mostrar histórico desde a última consulta e permitir observações de acompanhamento.
 - [ ] Permitir criação e alteração autorizada de orientações, justificativas, comparação de versões e acompanhamento da ciência do paciente.
 
@@ -134,7 +138,7 @@ Aceite — O profissional altera apenas tratamentos autorizados e acompanha a re
 
 ## Fase 11 — Animais de estimação · Média
 
-- [ ] Cadastrar foto, espécie, raça, idade, peso, tutor e cuidadores.
+- [x] Criar perfis animais com espécie, tutor e cuidadores compartilháveis. Foto, raça, idade e peso continuam na interface.
 - [ ] Reutilizar tratamentos, medicamentos, administração compartilhada, histórico e notificações.
 - [ ] Permitir vínculo veterinário e relatório do animal.
 
