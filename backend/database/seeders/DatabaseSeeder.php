@@ -40,11 +40,11 @@ class DatabaseSeeder extends Seeder
 
         $ownerProfile = $caregiver->healthProfiles()->firstOrCreate(
             ['legacy_patient_id' => $antonio->id],
-            ['type' => 'person', 'age' => 82],
+            ['name' => 'Seu Antônio', 'type' => 'person', 'age' => 82, 'is_dependent' => true],
         );
         $caregiver->healthProfiles()->firstOrCreate(
             ['legacy_patient_id' => $helena->id],
-            ['type' => 'person', 'age' => 76],
+            ['name' => 'Dona Helena', 'type' => 'person', 'age' => 76, 'is_dependent' => true],
         );
 
         $antonio->medications()->firstOrCreate(
