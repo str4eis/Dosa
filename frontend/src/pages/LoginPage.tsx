@@ -4,7 +4,6 @@ import {
   LogIn,
   Mail,
   ShieldCheck,
-  UserRound,
 } from "lucide-react"
 import { FormEvent, useState } from "react"
 import { useNavigate } from "react-router-dom"
@@ -15,7 +14,8 @@ import { api, type AuthResponse } from "../services/api"
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams()
-  const [role, setRole] = useState<Exclude<UserRole, null>>("paciente")
+  const patientAccess = searchParams.has("code") || searchParams.has("pin")
+  const role: Exclude<UserRole, null> = patientAccess ? "paciente" : "cuidador"
   const { authenticate } = useMedication()
   const navigate = useNavigate()
   const [email, setEmail] = useState("")
@@ -66,31 +66,14 @@ export default function LoginPage() {
           </span>
           <h1>Entre na sua conta</h1>
           <p>
-            Use a conta de cuidador ou o código de acesso gerado para o paciente.
+            {patientAccess
+              ? "Use o código e o PIN recebidos para acessar este perfil."
+              : "Use seu e-mail e senha para continuar no DOSA."}
           </p>
         </div>
         <Card className="login-card">
           <form onSubmit={submit}>
-            <label>
-              Tipo de acesso
-              <select
-                className="select select-bordered w-full"
-                value={role}
-                onChange={(event) =>
-                  setRole(event.target.value as Exclude<UserRole, null>)
-                }
-                aria-label="Selecionar tipo de acesso"
-              >
-                <option value="paciente">
-                  Paciente (acesso com código e PIN)
-                </option>
-                <option value="cuidador">
-                  Cuidador (dashboard / gestão de pacientes)
-                </option>
-              </select>
-            </label>
-
-            {role === "paciente" ? (
+            {patientAccess ? (
               <>
                 <label>
                   Código de acesso
@@ -163,29 +146,20 @@ export default function LoginPage() {
               </>
             )}
 
-            <div className="selected-login-profile" role="status">
-              <UserRound />
-              <div>
-                <span>Você entrará como</span>
-                <strong>
-                  {role === "paciente" ? "Paciente" : "Cuidador"}
-                </strong>
-              </div>
-            </div>
             {error && <p role="alert" className="alert alert-error text-sm">{error}</p>}
-            <Button type="submit" disabled={loading} ariaLabel="Entrar no perfil selecionado">
+            <Button type="submit" disabled={loading} ariaLabel={patientAccess ? "Entrar com código e PIN" : "Entrar com e-mail e senha"}>
               <LogIn /> {loading ? "Entrando..." : "Entrar"}
             </Button>
             <Button variant="secondary" disabled={loading} onClick={() => {
-              if (role === "paciente") {
+              if (patientAccess) {
                 setCode("DOSA-ANT01")
                 setPin("123456")
-              } else {
-                setEmail("cuidador@dosa.com")
-                setPassword("senha123")
+                return
               }
-            }} ariaLabel={role === "paciente" ? "Preencher acesso demo" : "Preencher credenciais demo"}>
-              {role === "paciente" ? "Preencher acesso demo" : "Preencher credenciais demo"}
+              setEmail("cuidador@dosa.com")
+              setPassword("senha123")
+            }} ariaLabel={patientAccess ? "Preencher acesso demo" : "Preencher credenciais demo"}>
+              {patientAccess ? "Preencher acesso demo" : "Preencher credenciais demo"}
             </Button>
           </form>
         </Card>

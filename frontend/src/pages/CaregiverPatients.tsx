@@ -129,7 +129,7 @@ export default function CaregiverPatients() {
               <div className="flex items-center gap-3"><QRCodeSVG value={`${window.location.origin}/login?code=${encodeURIComponent(access.code)}&pin=${encodeURIComponent(access.pin)}`} size={96} bgColor="#ffffff" fgColor="#073b4c" includeMargin aria-label="QR Code para acesso do paciente" /><span className="text-sm">Escaneie para abrir o acesso preenchido.</span></div>
             </div>
             <p className="text-sm">
-              No login, escolha <strong>Paciente</strong> e informe o código e o PIN.
+              O QR Code abre o acesso do paciente já preenchido com o código e o PIN.
               Se perder o PIN, gere um novo acesso.
             </p>
             <Button onClick={copyAccess} ariaLabel="Copiar acesso do paciente">
